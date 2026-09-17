@@ -36,9 +36,12 @@ async function sendViaWeb3Forms(options: {
   text: string;
   html?: string;
   replyTo?: string;
+  to?: string | string[];
 }) {
   const accessKey = process.env.WEB3FORMS_ACCESS_KEY!.trim();
-  const recipients = getMailRecipients();
+  const recipients = options.to
+    ? (Array.isArray(options.to) ? options.to : [options.to]).map((e) => e.trim()).filter(Boolean)
+    : getMailRecipients();
   const [primary, ...cc] = recipients;
 
   const payload: Record<string, string> = {
@@ -88,27 +91,62 @@ async function sendViaSmtp(options: {
   text: string;
   html?: string;
   replyTo?: string;
+  to?: string | string[];
 }) {
+  const user = process.env.SMTP_USER!.trim();
+  const pass = process.env.SMTP_PASS!.replace(/\s+/g, "");
+  const host = process.env.SMTP_HOST!.trim();
+  const port = Number(process.env.SMTP_PORT);
+  const isYahoo = /yahoo\./i.test(host) || /yahoo\./i.test(user);
+
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: Number(process.env.SMTP_PORT),
-    secure: Number(process.env.SMTP_PORT) === 465,
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
+    host,
+    port,
+    secure: port === 465,
+    requireTLS: port !== 465,
+    auth: { user, pass },
   });
 
-  const to = getMailRecipients();
-  await transporter.sendMail({
-    from: process.env.CONTACT_FROM_EMAIL || process.env.SMTP_USER,
+  // Yahoo rejects Reply-To / From addresses that aren't the authenticated mailbox
+  const from = `"Das House" <${user}>`;
+  let text = options.text;
+  let html = options.html;
+  const to = options.to
+    ? (Array.isArray(options.to) ? options.to : [options.to]).map((e) => e.trim()).filter(Boolean)
+    : getMailRecipients();
+
+  const mail: {
+    from: string;
+    to: string[];
+    subject: string;
+    text: string;
+    html?: string;
+    replyTo?: string;
+  } = {
+    from,
     to,
-    replyTo: options.replyTo,
     subject: options.subject,
-    text: options.text,
-    html: options.html,
-  });
-  return to;
+    text,
+  };
+
+  if (options.replyTo) {
+    const replyLine = `Reply to applicant: ${options.replyTo}`;
+    text = `${replyLine}\n\n${text}`;
+    mail.text = text;
+    if (html) {
+      html = `<p><strong>${replyLine}</strong></p>${html}`;
+      mail.html = html;
+    }
+    // Only set Reply-To header when Yahoo won't reject it
+    if (!isYahoo) {
+      mail.replyTo = options.replyTo;
+    }
+  } else if (html) {
+    mail.html = html;
+  }
+
+  await transporter.sendMail(mail);
+  return mail.to;
 }
 
 export async function sendMail(options: {
@@ -116,6 +154,7 @@ export async function sendMail(options: {
   text: string;
   html?: string;
   replyTo?: string;
+  to?: string | string[];
 }) {
   if (hasWeb3Forms()) {
     return sendViaWeb3Forms(options);

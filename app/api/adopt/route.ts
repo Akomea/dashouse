@@ -88,6 +88,55 @@ function escapeHtml(value: string) {
     .replace(/"/g, "&quot;");
 }
 
+function applicantConfirmation(data: AdoptPayload) {
+  const isEn = data.locale === "en";
+  const subject = isEn
+    ? "We received your cat adoption application — Das House"
+    : "Wir haben deinen Katzen-Adoptionsantrag erhalten — Das House";
+
+  const text = isEn
+    ? [
+        `Hi ${data.fullName},`,
+        "",
+        "Thank you for your interest in adopting a cat from Das House.",
+        "We have received your application and will review it carefully.",
+        "Our team will get back to you as soon as possible.",
+        "",
+        "If you have questions in the meantime, write to info@dashouse.at.",
+        "",
+        "With warm regards,",
+        "Das House Cafe Bar",
+        "Gumpendorfer Straße 51, 1060 Wien",
+      ].join("\n")
+    : [
+        `Hallo ${data.fullName},`,
+        "",
+        "danke für dein Interesse, eine Katze vom Das House zu adoptieren.",
+        "Wir haben deinen Antrag erhalten und prüfen ihn sorgfältig.",
+        "Unser Team meldet sich so bald wie möglich bei dir.",
+        "",
+        "Bei Fragen erreichst du uns unter info@dashouse.at.",
+        "",
+        "Liebe Grüße,",
+        "Das House Cafe Bar",
+        "Gumpendorfer Straße 51, 1060 Wien",
+      ].join("\n");
+
+  const html = isEn
+    ? `<p>Hi ${escapeHtml(data.fullName)},</p>
+       <p>Thank you for your interest in adopting a cat from Das House.</p>
+       <p>We have received your application and will review it carefully. Our team will get back to you as soon as possible.</p>
+       <p>If you have questions in the meantime, write to <a href="mailto:info@dashouse.at">info@dashouse.at</a>.</p>
+       <p>With warm regards,<br/>Das House Cafe Bar<br/>Gumpendorfer Straße 51, 1060 Wien</p>`
+    : `<p>Hallo ${escapeHtml(data.fullName)},</p>
+       <p>danke für dein Interesse, eine Katze vom Das House zu adoptieren.</p>
+       <p>Wir haben deinen Antrag erhalten und prüfen ihn sorgfältig. Unser Team meldet sich so bald wie möglich bei dir.</p>
+       <p>Bei Fragen erreichst du uns unter <a href="mailto:info@dashouse.at">info@dashouse.at</a>.</p>
+       <p>Liebe Grüße,<br/>Das House Cafe Bar<br/>Gumpendorfer Straße 51, 1060 Wien</p>`;
+
+  return { subject, text, html };
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -104,9 +153,10 @@ export async function POST(req: Request) {
 
     // Email is optional — DB save is what makes submit succeed
     let emailed = false;
+    let confirmationSent = false;
     if (isMailConfigured()) {
+      const { text, html } = formatBody(data);
       try {
-        const { text, html } = formatBody(data);
         await sendMail({
           subject: `Das House Adoption: ${data.fullName}`,
           text,
@@ -117,12 +167,26 @@ export async function POST(req: Request) {
       } catch {
         emailed = false;
       }
+
+      try {
+        const confirmation = applicantConfirmation(data);
+        await sendMail({
+          to: data.email,
+          subject: confirmation.subject,
+          text: confirmation.text,
+          html: confirmation.html,
+        });
+        confirmationSent = true;
+      } catch {
+        confirmationSent = false;
+      }
     }
 
     return ok({
       message: "Application saved successfully",
       id: saved?.id,
       emailed,
+      confirmationSent,
     });
   } catch (error) {
     return fail(`Failed to save application: ${(error as Error).message}`, 500, {
