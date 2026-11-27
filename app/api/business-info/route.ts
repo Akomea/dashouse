@@ -1,70 +1,16 @@
 import { NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api";
 import { dbQuery } from "@/lib/db";
+import { defaultBusinessInfo } from "@/lib/business-info";
+import { getBusinessInfo } from "@/lib/get-business-info";
 
-const defaultInfo = {
-  business_name: "Das House",
-  email: "info@dashouse.at",
-  phone: "+43 677 634 238 81",
-  address: "Austria, Vienna\nGumpendorfer strasse 51",
-  description: "",
-  website: "",
-  monday_open: "",
-  monday_close: "",
-  tuesday_open: "10:00",
-  tuesday_close: "23:30",
-  wednesday_open: "10:00",
-  wednesday_close: "23:30",
-  thursday_open: "10:00",
-  thursday_close: "23:30",
-  friday_open: "10:00",
-  friday_close: "01:00",
-  saturday_open: "10:00",
-  saturday_close: "01:00",
-  sunday_open: "10:00",
-  sunday_close: "19:00"
-};
+export const dynamic = "force-dynamic";
 
-const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
-
-/** Normalize DB row for the frontend: TIME comes as "HH:mm:ss", input expects "HH:mm". */
-function normalizeRow(row: Record<string, unknown> | null | undefined): Record<string, unknown> {
-  const base = row ?? defaultInfo;
-  const out: Record<string, unknown> = {
-    business_name: base.business_name ?? defaultInfo.business_name,
-    email: base.email ?? defaultInfo.email,
-    phone: base.phone ?? defaultInfo.phone,
-    address: base.address ?? defaultInfo.address,
-    description: base.description ?? defaultInfo.description,
-    website: base.website ?? defaultInfo.website
-  };
-  for (const day of days) {
-    const open = base[`${day}_open`];
-    const close = base[`${day}_close`];
-    out[`${day}_open`] = normalizeTime(open);
-    out[`${day}_close`] = normalizeTime(close);
-  }
-  return out;
-}
-
-function normalizeTime(v: unknown): string {
-  if (v == null) return "";
-  const s = String(v).trim();
-  if (!s) return "";
-  // "10:00:00" or "01:00:00" -> "10:00" / "01:00"
-  if (s.length >= 5) return s.slice(0, 5);
-  return s;
-}
+const noStore = { headers: { "Cache-Control": "no-store" } };
 
 export async function GET() {
-  try {
-    const result = (await dbQuery`SELECT * FROM business_info WHERE id = 1`) as Record<string, unknown>[];
-    const row = result[0];
-    return ok({ data: normalizeRow(row ?? null) });
-  } catch (err) {
-    console.error("business-info GET:", err);
-    return ok({ data: defaultInfo });
-  }
+  const data = await getBusinessInfo();
+  return ok({ data }, noStore);
 }
 
 export async function POST(req: NextRequest) {
@@ -117,8 +63,31 @@ async function upsertBusinessInfo(req: NextRequest) {
         sunday_close = EXCLUDED.sunday_close,
         updated_at = NOW()`;
 
-    return ok({ message: "Business information updated successfully" });
+    await syncContactSettings(body);
+
+    return ok({ message: "Business information updated successfully" }, noStore);
   } catch (error) {
     return fail(`Failed to update business information: ${(error as Error).message}`, 500);
+  }
+}
+
+async function syncContactSettings(body: Record<string, unknown>) {
+  const pairs = [
+    ["restaurant_phone", body.phone, "Restaurant phone number"],
+    ["restaurant_email", body.email, "Restaurant email"],
+    ["restaurant_address", body.address, "Restaurant address"],
+    ["restaurant_name", body.business_name ?? defaultBusinessInfo.business_name, "Restaurant name"]
+  ] as const;
+
+  try {
+    for (const [key, value, description] of pairs) {
+      await dbQuery`INSERT INTO settings (setting_key, setting_value, setting_type, description, updated_at)
+        VALUES (${key}, ${value ?? ""}, 'text', ${description}, NOW())
+        ON CONFLICT (setting_key) DO UPDATE SET
+          setting_value = EXCLUDED.setting_value,
+          updated_at = NOW()`;
+    }
+  } catch (err) {
+    console.error("business-info settings sync:", err);
   }
 }

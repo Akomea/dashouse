@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { SiteLayoutWrapper } from "@/components/site-layout-wrapper";
 import { LocalBusinessJsonLd } from "@/components/local-business-json-ld";
+import { getBusinessInfo } from "@/lib/get-business-info";
 
 const SITE_URL = "https://dashouse.at";
 const TITLE = "Das House | Dein gemütliches Revier im Sechsten";
@@ -26,7 +27,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const business = await getBusinessInfo();
+
   return (
     <html lang="de" dir="ltr">
       <head>
@@ -47,12 +50,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="stylesheet" href="/demos/burger/burger.css" type="text/css" />
         <link rel="stylesheet" href="/css/das-house-menu.css" type="text/css" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <LocalBusinessJsonLd />
+        <LocalBusinessJsonLd info={business} />
       </head>
       <body className="stretched">
         <div className="body-overlay" />
         <div id="wrapper" className="clearfix">
-          <SiteLayoutWrapper>{children}</SiteLayoutWrapper>
+          <SiteLayoutWrapper phone={business.phone}>{children}</SiteLayoutWrapper>
         </div>
       </body>
     </html>

@@ -261,7 +261,7 @@ class BusinessInfoLoader {
         console.log('Using default business information');
         this.businessInfo = {
             business_name: 'Das House',
-            phone: '(43) 677 634 238 81',
+            phone: '(43) 660 326 0883',
             email: 'info@dashouse.at',
             address: 'Gumpendorfer strasse 51',
             city: 'Vienna',

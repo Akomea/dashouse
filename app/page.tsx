@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ReservlyWidget } from "@/components/reservly-widget";
+import { defaultBusinessInfo, phoneTelHref } from "@/lib/business-info";
 import { useLanguage } from "@/lib/i18n/language-context";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
@@ -179,7 +180,7 @@ export default function HomePage() {
     Promise.all([
       fetch("/api/categories?is_active=1").then((r) => r.json()),
       fetch("/api/menu-items?is_active=1").then((r) => r.json()),
-      fetch("/api/business-info").then((r) => r.json()),
+      fetch("/api/business-info", { cache: "no-store" }).then((r) => r.json()),
       fetch("/api/settings").then((r) => r.json()),
     ])
       .then(([catRes, menuRes, bizRes, settingsRes]) => {
@@ -203,8 +204,9 @@ export default function HomePage() {
     return oa - ob || a.localeCompare(b);
   });
 
-  const phone = business?.phone ?? "+43 677 634 238 81";
-  const bookTel = phone.replace(/\D/g, "");
+  const phone = business?.phone?.trim() || defaultBusinessInfo.phone;
+  const bookTel = phoneTelHref(phone);
+  const mapAddress = (business?.address?.trim() || defaultBusinessInfo.address).replace(/\s*\n\s*/g, ", ");
   const menuPdfHref = menuPdfUrl || "/demos/burger/images/others/menu.pdf";
 
   return (
@@ -493,7 +495,7 @@ export default function HomePage() {
                   </address>
                   <div className="font-secondary h5 mb-2 color">{t.contact.phone}</div>
                   <a
-                    href={`tel:${bookTel}`}
+                    href={bookTel}
                     className="d-block h6 text-white ls1 fw-normal font-primary mb-5"
                     id="business-phone"
                   >
@@ -501,11 +503,11 @@ export default function HomePage() {
                   </a>
                   <div className="font-secondary h5 mb-2 color">{t.contact.email}</div>
                   <a
-                    href={business?.email ? `mailto:${business.email}` : "mailto:info@dashouse.at?Subject=Hello%20again"}
+                    href={business?.email?.trim() ? `mailto:${business.email}` : `mailto:${defaultBusinessInfo.email}?Subject=Hello%20again`}
                     className="d-block h6 text-white ls1 fw-normal font-primary mb-5"
                     id="business-email"
                   >
-                    {business?.email ?? "info@dashouse.at"}
+                    {business?.email?.trim() || defaultBusinessInfo.email}
                   </a>
                   <div className="font-secondary h5 mb-2 color">{t.contact.time}</div>
                   <div id="business-hours">
@@ -540,11 +542,11 @@ export default function HomePage() {
               id="map"
               className="gmap mt-5 mt-md-0"
               style={{ minHeight: 300, background: "#1a1a1a" }}
-              data-address="Gumpendorfer strasse 51, Austria"
+              data-address={mapAddress}
             >
               <iframe
                 title={t.contact.mapTitle}
-                src="https://www.google.com/maps?q=Gumpendorfer+Strasse+51,+Vienna,+Austria&output=embed"
+                src={`https://www.google.com/maps?q=${encodeURIComponent(mapAddress)}&output=embed`}
                 width="100%"
                 height="100%"
                 style={{ border: 0, minHeight: 300 }}

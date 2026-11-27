@@ -168,7 +168,7 @@ INSERT INTO settings (setting_key, setting_value, setting_type, description)
 VALUES
     ('restaurant_name', 'Das House', 'text', 'Restaurant name'),
     ('restaurant_address', 'Gumpendorfer strasse 51, Vienna, Austria', 'text', 'Restaurant address'),
-    ('restaurant_phone', '+43 677 634 238 81', 'text', 'Restaurant phone number'),
+    ('restaurant_phone', '(43) 660 326 0883', 'text', 'Restaurant phone number'),
     ('restaurant_email', 'info@dashouse.at', 'text', 'Restaurant email'),
     ('opening_hours', 'Tue-Thur 10:00am - 23:30pm, Fri-Sat 10:00am - 01:00pm, Sunday 10:00am - 19:00pm, Monday Closed', 'text', 'Opening hours'),
     ('delivery_enabled', 'false', 'boolean', 'Enable delivery service'),

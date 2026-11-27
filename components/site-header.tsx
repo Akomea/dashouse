@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import type { Locale } from "@/lib/i18n/locales";
+import { defaultBusinessInfo, phoneTelHref } from "@/lib/business-info";
 
 const LOGO_SRC = "/demos/burger/images/logo-hakane3.png";
 const LOGO_FALLBACK = "/demos/burger/images/das-logo.svg";
-const FALLBACK_PHONE = "+4367763423881";
 const STICKY_SCROLL_THRESHOLD = 50;
 
 export function SiteHeader({ phone }: { phone?: string | null }) {
@@ -17,6 +17,7 @@ export function SiteHeader({ phone }: { phone?: string | null }) {
   const [logoSrc, setLogoSrc] = useState(LOGO_SRC);
   const [isSticky, setIsSticky] = useState(false);
   const { locale, setLocale, t } = useLanguage();
+  const [livePhone, setLivePhone] = useState(phone?.trim() || "");
 
   useEffect(() => {
     const header = document.getElementById("header");
@@ -67,8 +68,24 @@ export function SiteHeader({ phone }: { phone?: string | null }) {
     if (menu) menu.classList.remove("d-block");
   }, [pathname]);
 
-  const tel = phone?.replace(/\D/g, "") || FALLBACK_PHONE;
-  const telHref = `tel:${tel}`;
+  useEffect(() => {
+    setLivePhone(phone?.trim() || "");
+  }, [phone]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/business-info", { cache: "no-store", signal: controller.signal })
+      .then((response) => response.json())
+      .then((body) => {
+        const next = typeof body?.data?.phone === "string" ? body.data.phone.trim() : "";
+        if (next) setLivePhone(next);
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+
+  const displayPhone = livePhone || defaultBusinessInfo.phone;
+  const telHref = phoneTelHref(displayPhone);
   const headerBackground = isHome && !isSticky ? "transparent" : "#101010";
 
   const pickLocale = (next: Locale) => {
@@ -222,7 +239,7 @@ export function SiteHeader({ phone }: { phone?: string | null }) {
                 </li>
                 <li className="noborder menu-item">
                   <a className="menu-link" href={telHref}>
-                    <div>{phone || "+43 677 634 238 81"}</div>
+                    <div>{displayPhone}</div>
                   </a>
                 </li>
               </ul>
