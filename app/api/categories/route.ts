@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { fail, ok, toBool } from "@/lib/api";
+import { publicCacheTags, getCachedCategories } from "@/lib/cached-reads";
 import { getCloudinary } from "@/lib/cloudinary";
 import { dbQuery } from "@/lib/db";
 
@@ -23,10 +25,7 @@ export async function GET(req: NextRequest) {
   try {
     const isActive = req.nextUrl.searchParams.get("is_active");
     const active = toBool(isActive, true);
-    const data = (await dbQuery`SELECT *
-                           FROM categories
-                           WHERE is_active = ${active}
-                           ORDER BY sort_order, name`) as Record<string, unknown>[];
+    const data = await getCachedCategories(active);
     if (data.length === 0) {
       return ok({ data: defaultCategories, count: defaultCategories.length });
     }
@@ -64,6 +63,7 @@ export async function POST(req: NextRequest) {
       (${String(body.name)}, ${String(body.description ?? "")}, ${String(body.image_url ?? imageUrl)}, ${Number(body.sort_order ?? 0)}, ${toBool(body.is_active, true)})
       RETURNING *`;
 
+    revalidateTag(publicCacheTags.categories);
     return ok({ message: "Category added successfully", data: result });
   } catch (error) {
     return fail(`Failed to add category: ${(error as Error).message}`, 500);
@@ -86,6 +86,7 @@ export async function PUT(req: NextRequest) {
       WHERE id = ${Number(body.id)}
       RETURNING *`;
 
+    revalidateTag(publicCacheTags.categories);
     return ok({ message: "Category updated successfully", data: result });
   } catch (error) {
     return fail(`Failed to update category: ${(error as Error).message}`, 500);
@@ -103,10 +104,12 @@ export async function DELETE(req: NextRequest) {
                                SET is_active = false, updated_at = NOW()
                                WHERE id = ${Number(body.id)}
                                RETURNING *`;
+      revalidateTag(publicCacheTags.categories);
       return ok({ message: "Category deactivated (has menu items)", data: result });
     }
 
     const result = await dbQuery`DELETE FROM categories WHERE id = ${Number(body.id)} RETURNING id`;
+    revalidateTag(publicCacheTags.categories);
     return ok({ message: "Category deleted successfully", data: result });
   } catch (error) {
     return fail(`Failed to delete category: ${(error as Error).message}`, 500);
@@ -127,6 +130,7 @@ export async function PATCH(req: NextRequest) {
                              SET image_url = ${upload.secure_url}, updated_at = NOW()
                              WHERE id = ${Number(id)}
                              RETURNING *`;
+    revalidateTag(publicCacheTags.categories);
     return ok({
       message: "Category image updated successfully",
       image_url: upload.secure_url,

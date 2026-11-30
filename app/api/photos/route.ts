@@ -1,14 +1,13 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { fail, ok, toBool } from "@/lib/api";
+import { publicCacheTags, getCachedPhotos } from "@/lib/cached-reads";
 import { dbQuery } from "@/lib/db";
 
 export async function GET(req: NextRequest) {
   try {
-    const categoryId = req.nextUrl.searchParams.get("category_id");
-    const result = categoryId
-      ? await dbQuery`SELECT * FROM photos WHERE category_id = ${Number(categoryId)} ORDER BY sort_order, uploaded_at DESC`
-      : await dbQuery`SELECT * FROM photos ORDER BY sort_order, uploaded_at DESC`;
-    const data = result as Record<string, unknown>[];
+    const categoryId = req.nextUrl.searchParams.get("category_id") ?? "";
+    const data = await getCachedPhotos(categoryId);
     return ok({ data, count: data.length });
   } catch (error) {
     return fail(`Failed to fetch photos: ${(error as Error).message}`, 500);
@@ -24,6 +23,7 @@ export async function POST(req: NextRequest) {
       VALUES
       (${body.external_id ?? null}, ${body.title ?? null}, ${body.description ?? null}, ${body.original_name ?? null}, ${body.image_url}, ${body.thumbnail_url ?? null}, ${body.category_id ?? null}, ${body.category ?? null}, ${toBool(body.is_active, true)}, ${Number(body.sort_order ?? 0)}, NOW())
       RETURNING *`;
+    revalidateTag(publicCacheTags.photos);
     return ok({ message: "Photo created", data: result });
   } catch (error) {
     return fail(`Failed to create photo: ${(error as Error).message}`, 500);
@@ -47,6 +47,7 @@ export async function PUT(req: NextRequest) {
         updated_at = NOW()
       WHERE id = ${Number(body.id)}
       RETURNING *`;
+    revalidateTag(publicCacheTags.photos);
     return ok({ message: "Photo updated", data: result });
   } catch (error) {
     return fail(`Failed to update photo: ${(error as Error).message}`, 500);
@@ -58,6 +59,7 @@ export async function DELETE(req: NextRequest) {
     const body = await req.json();
     if (!body?.id) return fail("id is required");
     await dbQuery`DELETE FROM photos WHERE id = ${Number(body.id)}`;
+    revalidateTag(publicCacheTags.photos);
     return ok({ message: "Photo deleted" });
   } catch (error) {
     return fail(`Failed to delete photo: ${(error as Error).message}`, 500);

@@ -17,7 +17,6 @@ export function SiteHeader({ phone }: { phone?: string | null }) {
   const [logoSrc, setLogoSrc] = useState(LOGO_SRC);
   const [isSticky, setIsSticky] = useState(false);
   const { locale, setLocale, t } = useLanguage();
-  const [livePhone, setLivePhone] = useState(phone?.trim() || "");
 
   useEffect(() => {
     const header = document.getElementById("header");
@@ -68,23 +67,7 @@ export function SiteHeader({ phone }: { phone?: string | null }) {
     if (menu) menu.classList.remove("d-block");
   }, [pathname]);
 
-  useEffect(() => {
-    setLivePhone(phone?.trim() || "");
-  }, [phone]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/business-info", { cache: "no-store", signal: controller.signal })
-      .then((response) => response.json())
-      .then((body) => {
-        const next = typeof body?.data?.phone === "string" ? body.data.phone.trim() : "";
-        if (next) setLivePhone(next);
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, []);
-
-  const displayPhone = livePhone || defaultBusinessInfo.phone;
+  const displayPhone = phone?.trim() || defaultBusinessInfo.phone;
   const telHref = phoneTelHref(displayPhone);
   const headerBackground = isHome && !isSticky ? "transparent" : "#101010";
 

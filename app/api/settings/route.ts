@@ -1,10 +1,12 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api";
+import { publicCacheTags, getCachedSettings } from "@/lib/cached-reads";
 import { dbQuery } from "@/lib/db";
 
 export async function GET() {
   try {
-    const data = (await dbQuery`SELECT * FROM settings ORDER BY setting_key`) as Record<string, unknown>[];
+    const data = await getCachedSettings();
     return ok({ data, count: data.length });
   } catch (error) {
     return fail(`Failed to fetch settings: ${(error as Error).message}`, 500);
@@ -23,6 +25,7 @@ export async function PUT(req: NextRequest) {
         description = EXCLUDED.description,
         updated_at = NOW()
       RETURNING *`;
+    revalidateTag(publicCacheTags.settings);
     return ok({ message: "Setting saved", data: result });
   } catch (error) {
     return fail(`Failed to save setting: ${(error as Error).message}`, 500);

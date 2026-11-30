@@ -1,6 +1,8 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api";
 import { dbQuery } from "@/lib/db";
+import { publicCacheTags } from "@/lib/cached-reads";
 import { defaultBusinessInfo } from "@/lib/business-info";
 import { getBusinessInfo } from "@/lib/get-business-info";
 
@@ -64,6 +66,8 @@ async function upsertBusinessInfo(req: NextRequest) {
         updated_at = NOW()`;
 
     await syncContactSettings(body);
+    revalidateTag(publicCacheTags.businessInfo);
+    revalidateTag(publicCacheTags.settings);
 
     return ok({ message: "Business information updated successfully" }, noStore);
   } catch (error) {

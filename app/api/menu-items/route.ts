@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { fail, ok, toBool } from "@/lib/api";
+import { publicCacheTags, getCachedMenuItems } from "@/lib/cached-reads";
 import { dbQuery } from "@/lib/db";
 
 const defaultMenuItems = [
@@ -11,22 +13,10 @@ const defaultMenuItems = [
 
 export async function GET(req: NextRequest) {
   try {
-    const categoryId = req.nextUrl.searchParams.get("category_id");
+    const categoryId = req.nextUrl.searchParams.get("category_id") ?? "";
     const isActive = req.nextUrl.searchParams.get("is_active");
     const active = toBool(isActive, true);
-
-    const result = categoryId
-      ? await dbQuery`SELECT m.*, c.name AS category_name
-                  FROM menu_items m
-                  LEFT JOIN categories c ON c.id = m.category_id
-                  WHERE m.is_active = ${active} AND m.category_id = ${Number(categoryId)}
-                  ORDER BY m.sort_order, m.name`
-      : await dbQuery`SELECT m.*, c.name AS category_name
-                  FROM menu_items m
-                  LEFT JOIN categories c ON c.id = m.category_id
-                  WHERE m.is_active = ${active}
-                  ORDER BY m.sort_order, m.name`;
-    const data = result as Record<string, unknown>[];
+    const data = await getCachedMenuItems(active, categoryId);
 
     if (data.length === 0) {
       return ok({ data: defaultMenuItems, count: defaultMenuItems.length });
@@ -48,6 +38,7 @@ export async function POST(req: NextRequest) {
       VALUES
       (${Number(body.category_id)}, ${body.name}, ${body.description ?? ""}, ${Number(body.price)}, ${body.image_url ?? ""}, ${toBool(body.is_vegetarian)}, ${toBool(body.is_vegan)}, ${toBool(body.is_gluten_free)}, ${body.allergens ?? ""}, ${Number(body.sort_order ?? 0)}, ${toBool(body.is_active, true)})
       RETURNING *`;
+    revalidateTag(publicCacheTags.menuItems);
     return ok({ message: "Menu item added successfully", data: result });
   } catch (error) {
     return fail(`Failed to add menu item: ${(error as Error).message}`, 500);
@@ -74,6 +65,7 @@ export async function PUT(req: NextRequest) {
         updated_at = NOW()
       WHERE id = ${Number(body.id)}
       RETURNING *`;
+    revalidateTag(publicCacheTags.menuItems);
     return ok({ message: "Menu item updated successfully", data: result });
   } catch (error) {
     return fail(`Failed to update menu item: ${(error as Error).message}`, 500);
@@ -85,6 +77,7 @@ export async function DELETE(req: NextRequest) {
     const body = await req.json();
     if (!body?.id) return fail("Missing menu item ID");
     await dbQuery`DELETE FROM menu_items WHERE id = ${Number(body.id)}`;
+    revalidateTag(publicCacheTags.menuItems);
     return ok({ message: "Menu item deleted successfully" });
   } catch (error) {
     return fail(`Failed to delete menu item: ${(error as Error).message}`, 500);
