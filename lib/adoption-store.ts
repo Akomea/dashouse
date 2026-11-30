@@ -1,5 +1,19 @@
-import { dbQuery } from "@/lib/db";
+import { unstable_cache } from "next/cache";
+import { dbQuery, pingDb } from "@/lib/db";
 import type { AdoptPayload } from "@/lib/adopt";
+
+export const isAdoptionStorageUp = unstable_cache(
+  async () => {
+    try {
+      return await pingDb();
+    } catch (error) {
+      console.error("adoption storage:", error);
+      return false;
+    }
+  },
+  ["adoption-storage"],
+  { revalidate: 120 }
+);
 
 export async function ensureAdoptionTable() {
   await dbQuery`

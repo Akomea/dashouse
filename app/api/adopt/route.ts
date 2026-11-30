@@ -1,6 +1,6 @@
 import { fail, ok } from "@/lib/api";
 import { validateAdoptPayload, type AdoptPayload } from "@/lib/adopt";
-import { saveAdoptionApplication } from "@/lib/adoption-store";
+import { isAdoptionStorageUp, saveAdoptionApplication } from "@/lib/adoption-store";
 import { isMailConfigured, sendMail } from "@/lib/mail";
 
 function label(locale: "de" | "en", de: string, en: string) {
@@ -137,6 +137,13 @@ function applicantConfirmation(data: AdoptPayload) {
   return { subject, text, html };
 }
 
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const accepting = await isAdoptionStorageUp();
+  return ok({ accepting }, { headers: { "Cache-Control": "no-store" } });
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -189,7 +196,8 @@ export async function POST(req: Request) {
       confirmationSent,
     });
   } catch (error) {
-    return fail(`Failed to save application: ${(error as Error).message}`, 500, {
+    console.error("adopt save:", error);
+    return fail("We couldn't save the application right now.", 500, {
       code: "SAVE_FAILED",
     });
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, ReactNode, useMemo, useState } from "react";
+import { FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   validateAdoptPayload,
   type AdoptFieldErrors,
@@ -12,6 +12,7 @@ import "./adopt.css";
 type Status = "idle" | "submitting" | "success" | "error";
 
 const PDF_HREF = "/docs/katzen-adoptionsantrag.pdf";
+const ADOPT_EMAIL = "info@dashouse.at";
 
 const emptyForm = {
   fullName: "",
@@ -63,6 +64,27 @@ export default function AdoptPage() {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [fieldErrors, setFieldErrors] = useState<AdoptFieldErrors>({});
+  const [storageDown, setStorageDown] = useState(false);
+  const pendingOutageScroll = useRef(false);
+
+  useEffect(() => {
+    if (!storageDown || !pendingOutageScroll.current) return;
+    pendingOutageScroll.current = false;
+    document.querySelector(".adopt-outage")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [storageDown]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/adopt")
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled && data?.accepting === false) setStorageDown(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const f = t.adopt.fields;
 
@@ -139,10 +161,23 @@ export default function AdoptPage() {
       }
 
       if (!res.ok || data.success === false) {
+        if (data.code === "SAVE_FAILED" || res.status >= 500) {
+          pendingOutageScroll.current = true;
+          setStorageDown(true);
+          setStatus("error");
+          setErrorMsg(t.adopt.outageTitle);
+          if (storageDown) {
+            pendingOutageScroll.current = false;
+            document.querySelector(".adopt-outage")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          return;
+        }
         setStatus("error");
-        setErrorMsg(typeof data.error === "string" ? data.error : t.adopt.error);
+        setErrorMsg(t.adopt.error);
         return;
       }
+
+      setStorageDown(false);
 
       setStatus("success");
       setForm(emptyForm);
@@ -169,6 +204,20 @@ export default function AdoptPage() {
 
       <div className="adopt-sheet-wrap">
         <div className="adopt-sheet">
+          {storageDown && (
+            <div className="adopt-outage" role="status">
+              <strong>{t.adopt.outageTitle}</strong>
+              <p>{t.adopt.outageBody}</p>
+              <div className="adopt-outage-actions">
+                <a className="adopt-btn adopt-btn-primary" href={PDF_HREF} download>
+                  {t.adopt.download}
+                </a>
+                <a className="adopt-btn adopt-btn-ghost" href={`mailto:${ADOPT_EMAIL}`}>
+                  {t.adopt.outageEmail}
+                </a>
+              </div>
+            </div>
+          )}
           <p className="adopt-intro">{t.adopt.intro}</p>
           <p className="adopt-required-note">{t.adopt.requiredNote}</p>
 
@@ -630,9 +679,6 @@ export default function AdoptPage() {
               >
                 {status === "submitting" ? t.adopt.submitting : t.adopt.submit}
               </button>
-              <a className="adopt-btn adopt-btn-ghost" href={PDF_HREF} download>
-                {t.adopt.download}
-              </a>
             </div>
 
             {status === "success" && <div className="adopt-status ok">{t.adopt.success}</div>}

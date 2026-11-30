@@ -87,6 +87,9 @@ export type Dictionary = {
     submitting: string;
     success: string;
     error: string;
+    outageTitle: string;
+    outageBody: string;
+    outageEmail: string;
     requiredNote: string;
     validationFix: string;
     fieldRequired: string;
@@ -247,6 +250,10 @@ export const en: Dictionary = {
     submitting: "Sending…",
     success: "Thank you! Your adoption application was received. We’ll be in touch soon.",
     error: "Something went wrong sending your application. Please try again or email us.",
+    outageTitle: "We're fixing this right now",
+    outageBody:
+      "Online applications can't be saved at the moment. We already know, and we're on it. Your answers stay on this page if you try to send them. Until it's back, download the PDF and email it to us.",
+    outageEmail: "Email info@dashouse.at",
     requiredNote: "Fields marked with * are required.",
     validationFix: "Please check the highlighted fields.",
     fieldRequired: "This field is required.",

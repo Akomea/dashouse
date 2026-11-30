@@ -91,6 +91,10 @@ export const de: Dictionary = {
     submitting: "Wird gesendet…",
     success: "Danke! Dein Adoptionsantrag ist bei uns eingegangen. Wir melden uns bald.",
     error: "Beim Senden ist etwas schiefgelaufen. Bitte versuche es erneut oder schreib uns eine E-Mail.",
+    outageTitle: "Wir beheben das gerade",
+    outageBody:
+      "Anträge können gerade nicht online gespeichert werden. Wir wissen Bescheid und kümmern uns darum. Deine Angaben bleiben auf dieser Seite, falls du absendest. Bis es wieder geht, lade den PDF-Antrag herunter und schick ihn uns per E-Mail.",
+    outageEmail: "E-Mail an info@dashouse.at",
     requiredNote: "Mit * markierte Felder sind Pflichtfelder.",
     validationFix: "Bitte prüfe die markierten Felder.",
     fieldRequired: "Dieses Feld ist erforderlich.",
