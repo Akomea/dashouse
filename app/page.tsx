@@ -321,6 +321,14 @@ export default function HomePage() {
             <div className="section my-0 dark-color">
               <div className="container dark">
                 <div className="center bottommargin mx-auto" style={{ maxWidth: 700 }}>
+                  <div className="mx-auto mb-4" style={{ maxWidth: 420 }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src="/demos/burger/images/others/signboard2.png"
+                      className="card-img"
+                      alt="Das House Cafe Bar"
+                    />
+                  </div>
                   <div className="before-heading font-primary color">{t.story.eyebrow}</div>
                   <h1 className="font-secondary display-4 fw-bold">{t.story.heading}</h1>
                   <p className="lead">{t.story.body}</p>
@@ -332,14 +340,6 @@ export default function HomePage() {
                       {t.story.adoptCta}
                     </a>
                   </p>
-                  <div className="mx-auto my-5" style={{ maxWidth: 660 }}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/demos/burger/images/others/signboard2.png"
-                      className="card-img"
-                      alt="Das House"
-                    />
-                  </div>
                 </div>
               </div>
             </div>
