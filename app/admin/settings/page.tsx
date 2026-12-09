@@ -1,6 +1,11 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import {
+  assertMenuPdfSize,
+  MENU_PDF_FOLDER,
+  parseUploadResponse
+} from "@/lib/menu-pdf-upload";
 
 type Setting = {
   id: number;
@@ -9,6 +14,23 @@ type Setting = {
   setting_type: string | null;
   description: string | null;
 };
+
+type SignPayload = {
+  cloud_name: string;
+  api_key: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+};
+
+async function readJsonOrThrow(res: Response): Promise<Record<string, unknown>> {
+  const text = await res.text();
+  try {
+    return text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  } catch {
+    throw new Error(text.trim().slice(0, 120) || `HTTP ${res.status}`);
+  }
+}
 
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Setting[]>([]);
@@ -76,7 +98,7 @@ export default function AdminSettingsPage() {
     const form = e.currentTarget;
     const formData = new FormData(form);
     const file = formData.get("menu_pdf_file");
-    if (!(file instanceof File) || file.size <= 0) {
+    if (!(file instanceof File)) {
       setMessage({ type: "danger", text: "Please choose a PDF file to upload." });
       return;
     }
@@ -84,25 +106,30 @@ export default function AdminSettingsPage() {
     setUploadingPdf(true);
     setMessage(null);
     try {
-      const uploadForm = new FormData();
-      uploadForm.set("file", file);
-      uploadForm.set("folder", "das-house/menu-pdf");
-      const uploadRes = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: uploadForm
-      });
-      const uploadData = await uploadRes.json();
-      if (!uploadData.success) {
-        setMessage({ type: "danger", text: uploadData.error ?? "Failed to upload PDF." });
-        return;
+      assertMenuPdfSize(file.size);
+
+      const signRes = await fetch("/api/admin/upload/sign", { method: "POST" });
+      const signBody = await readJsonOrThrow(signRes);
+      if (!signRes.ok || !signBody.success) {
+        throw new Error(String(signBody.error ?? "Failed to prepare PDF upload."));
+      }
+      const sign = signBody.data as SignPayload;
+      if (!sign?.cloud_name || !sign?.api_key || !sign?.signature || !sign?.timestamp) {
+        throw new Error("Failed to prepare PDF upload.");
       }
 
-      const newUrl = String(uploadData?.data?.url ?? "");
-      const newPublicId = String(uploadData?.data?.public_id ?? "");
-      if (!newUrl || !newPublicId) {
-        setMessage({ type: "danger", text: "Upload succeeded but no file details were returned." });
-        return;
-      }
+      const uploadForm = new FormData();
+      uploadForm.set("file", file);
+      uploadForm.set("api_key", sign.api_key);
+      uploadForm.set("timestamp", String(sign.timestamp));
+      uploadForm.set("signature", sign.signature);
+      uploadForm.set("folder", sign.folder || MENU_PDF_FOLDER);
+
+      const uploadRes = await fetch(
+        `https://api.cloudinary.com/v1_1/${sign.cloud_name}/raw/upload`,
+        { method: "POST", body: uploadForm }
+      );
+      const { url: newUrl, public_id: newPublicId } = await parseUploadResponse(uploadRes);
 
       const [urlSave, publicIdSave] = await Promise.all([
         saveSetting("menu_pdf_url", newUrl, "Cloudinary URL for the current downloadable menu PDF"),
