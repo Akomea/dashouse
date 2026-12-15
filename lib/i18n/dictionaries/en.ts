@@ -172,6 +172,25 @@ export type Dictionary = {
   footer: {
     copyright: string;
   };
+  feedback: {
+    button: string;
+    title: string;
+    intro: string;
+    typeLabel: string;
+    types: { suggestion: string; feedback: string; issue: string };
+    message: string;
+    messagePlaceholder: string;
+    name: string;
+    email: string;
+    optional: string;
+    submit: string;
+    sending: string;
+    success: string;
+    sendAnother: string;
+    error: string;
+    invalid: string;
+    close: string;
+  };
 };
 
 export const en: Dictionary = {
@@ -352,5 +371,24 @@ export const en: Dictionary = {
   },
   footer: {
     copyright: "Copyrights © 2026 All Rights Reserved by Dashouse Inc.",
+  },
+  feedback: {
+    button: "Suggestions & feedback",
+    title: "Share your thoughts",
+    intro: "Have an idea, some feedback, or found a problem with the site? Let us know.",
+    typeLabel: "What is it about?",
+    types: { suggestion: "Suggestion", feedback: "Feedback", issue: "Issue" },
+    message: "Message",
+    messagePlaceholder: "Tell us more…",
+    name: "Name",
+    email: "Email (if you'd like a reply)",
+    optional: "optional",
+    submit: "Send",
+    sending: "Sending…",
+    success: "Thank you! We've received your message.",
+    sendAnother: "Send another",
+    error: "Something went wrong. Please try again later.",
+    invalid: "Please enter a message (at least 3 characters) and a valid email.",
+    close: "Close",
   },
 };

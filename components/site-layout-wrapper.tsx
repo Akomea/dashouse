@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { GotoTop } from "@/components/goto-top";
+import { FeedbackButton } from "@/components/feedback-button";
 import { ChristmasSnow } from "@/components/christmas-snow";
 import { LanguageProvider } from "@/lib/i18n/language-context";
 import { emptySupportLinks, type SupportLinks } from "@/lib/support-links";
@@ -32,6 +33,7 @@ export function SiteLayoutWrapper({
       {children}
       <SiteFooter supportUrl={support.url} />
       <GotoTop />
+      <FeedbackButton />
       {christmas && <ChristmasSnow />}
     </LanguageProvider>
   );

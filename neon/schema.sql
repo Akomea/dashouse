@@ -153,6 +153,19 @@ CREATE TABLE IF NOT EXISTS adoption_applications (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS feedback (
+    id BIGSERIAL PRIMARY KEY,
+    type VARCHAR(32) NOT NULL,
+    message TEXT NOT NULL,
+    name VARCHAR(200) DEFAULT '',
+    email VARCHAR(200) DEFAULT '',
+    page_url VARCHAR(500) DEFAULT '',
+    locale VARCHAR(8) DEFAULT 'de',
+    user_agent VARCHAR(500) DEFAULT '',
+    status VARCHAR(32) DEFAULT 'new',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 INSERT INTO business_info (id, business_name, email, phone, address, description)
 VALUES (
     1,

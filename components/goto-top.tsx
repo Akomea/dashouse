@@ -23,7 +23,7 @@ export function GotoTop() {
       onClick={scrollToTop}
       onKeyDown={(e) => e.key === "Enter" && scrollToTop()}
       aria-label="Go to top"
-      style={{ display: visible ? undefined : "none" }}
+      style={{ display: visible ? "block" : "none" }}
     />
   );
 }

@@ -10,6 +10,7 @@ const navItems: { href: string; label: string }[] = [
   { href: "/admin/photos", label: "Photos" },
   { href: "/admin/gift-shop", label: "Gift Shop" },
   { href: "/admin/adoptions", label: "Adoptions" },
+  { href: "/admin/feedback", label: "Feedback" },
   { href: "/admin/business-info", label: "Business Info" },
   { href: "/admin/settings", label: "Settings" }
 ];

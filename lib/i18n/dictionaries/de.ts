@@ -179,4 +179,23 @@ export const de: Dictionary = {
   footer: {
     copyright: "Copyright © 2026 Alle Rechte vorbehalten von Dashouse Inc.",
   },
+  feedback: {
+    button: "Vorschläge & Feedback",
+    title: "Deine Meinung zählt",
+    intro: "Hast du eine Idee, Feedback oder ein Problem mit der Website entdeckt? Sag es uns.",
+    typeLabel: "Worum geht es?",
+    types: { suggestion: "Vorschlag", feedback: "Feedback", issue: "Problem" },
+    message: "Nachricht",
+    messagePlaceholder: "Erzähl uns mehr…",
+    name: "Name",
+    email: "E-Mail (falls du eine Antwort möchtest)",
+    optional: "optional",
+    submit: "Senden",
+    sending: "Wird gesendet…",
+    success: "Danke! Wir haben deine Nachricht erhalten.",
+    sendAnother: "Weitere senden",
+    error: "Etwas ist schiefgelaufen. Bitte versuche es später erneut.",
+    invalid: "Bitte gib eine Nachricht (mind. 3 Zeichen) und eine gültige E-Mail ein.",
+    close: "Schließen",
+  },
 };

@@ -622,6 +622,42 @@
   color: #a13226;
 }
 
+.adopt-status-badge.status-resolved {
+  background: #e8f8ef;
+  color: #1e7a45;
+}
+
+.adopt-app-card.status-resolved {
+  border-left: 4px solid #27ae60;
+}
+
+.feedback-type-badge {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+  background: #eef2f6;
+  color: #344054;
+}
+
+.feedback-type-badge.type-suggestion {
+  background: #e8f4fc;
+  color: #1769aa;
+}
+
+.feedback-type-badge.type-issue {
+  background: #fdecea;
+  color: #a13226;
+}
+
+.feedback-message {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0.5rem 0;
+}
+
 .adopt-review-overlay {
   background: rgba(16, 24, 40, 0.45);
 }
