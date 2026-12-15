@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { GoogleReviews } from "@/components/google-reviews";
 import { ReservlyWidget } from "@/components/reservly-widget";
 import { defaultBusinessInfo, phoneTelHref } from "@/lib/business-info";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -480,6 +481,10 @@ export default function HomePage() {
                   );
                 })}
             </div>
+          </div>
+
+          <div id="testimonials" className="page-section">
+            <GoogleReviews />
           </div>
 
           <div id="reservations" className="page-section">

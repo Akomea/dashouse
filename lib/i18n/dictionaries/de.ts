@@ -24,7 +24,7 @@ export const de: Dictionary = {
     eyebrow: "Unsere Geschichte",
     heading: "Kaffee, Cocktails und Katzen in Wien",
     body: "Hier warten großer Kaffee, handgemachte Cocktails und pelzige Freunde auf dich. Mit über 500 geretteten und vermittelten Katzen und Hunden hilft jeder Besuch, diese Reise fortzusetzen.",
-    adoptCta: "Interesse an einer Adoption? Zum Antrag",
+    adoptCta: "Katze adoptieren",
   },
   support: {
     navLabel: "Unterstützen & Spenden",
@@ -41,6 +41,15 @@ export const de: Dictionary = {
     vegetarian: "Vegetarisch",
     vegan: "Vegan",
     glutenFree: "Glutenfrei",
+  },
+  testimonials: {
+    eyebrow: "Bewertungen",
+    heading: "Das sagen unsere Gäste",
+    basedOn: "basierend auf {count} Google-Bewertungen",
+    readMore: "Auf Google ansehen",
+    readAll: "Alle Bewertungen auf Google lesen",
+    writeReview: "Bewertung schreiben",
+    poweredBy: "Bewertungen von Google",
   },
   reservations: {
     eyebrow: "Besuch planen",

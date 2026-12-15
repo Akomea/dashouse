@@ -40,6 +40,15 @@ export type Dictionary = {
     vegan: string;
     glutenFree: string;
   };
+  testimonials: {
+    eyebrow: string;
+    heading: string;
+    basedOn: string;
+    readMore: string;
+    readAll: string;
+    writeReview: string;
+    poweredBy: string;
+  };
   reservations: {
     eyebrow: string;
     heading: string;
@@ -189,7 +198,7 @@ export const en: Dictionary = {
     eyebrow: "Our Story",
     heading: "Coffee, Cocktails, and Adorable Cats",
     body: "Where great coffee, handcrafted cocktails, and the company of furry friends await you! With over 500 cats and dogs rescued and adopted, every sip you take and every moment you spend here helps us continue this incredible journey.",
-    adoptCta: "Interested in adopting? Fill out our form",
+    adoptCta: "Adopt a cat",
   },
   support: {
     navLabel: "Support & Donate",
@@ -206,6 +215,15 @@ export const en: Dictionary = {
     vegetarian: "Vegetarian",
     vegan: "Vegan",
     glutenFree: "Gluten Free",
+  },
+  testimonials: {
+    eyebrow: "Testimonials",
+    heading: "What Our Guests Say",
+    basedOn: "based on {count} Google reviews",
+    readMore: "View on Google",
+    readAll: "Read all reviews on Google",
+    writeReview: "Write a review",
+    poweredBy: "Reviews from Google",
   },
   reservations: {
     eyebrow: "Book Your Visit",
