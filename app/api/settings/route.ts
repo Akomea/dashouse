@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api";
+import { requireAdmin } from "@/lib/admin-guard";
 import { publicCacheTags, getCachedSettings } from "@/lib/cached-reads";
 import { dbQuery } from "@/lib/db";
 
@@ -15,6 +16,9 @@ export async function GET() {
 
 export async function PUT(req: NextRequest) {
   try {
+    if (!(await requireAdmin())) {
+      return fail("Unauthorized", 401);
+    }
     const body = await req.json();
     if (!body?.setting_key) return fail("setting_key is required");
     const result = await dbQuery`INSERT INTO settings (setting_key, setting_value, setting_type, description, updated_at)

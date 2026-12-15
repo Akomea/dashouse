@@ -6,6 +6,7 @@ import { defaultBusinessInfo, phoneTelHref } from "@/lib/business-info";
 import { useLanguage } from "@/lib/i18n/language-context";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locales";
+import { safeHttpsUrl } from "@/lib/support-links";
 
 type Category = {
   id: number;
@@ -174,6 +175,8 @@ export default function HomePage() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [business, setBusiness] = useState<BusinessInfo | null>(null);
   const [menuPdfUrl, setMenuPdfUrl] = useState("");
+  const [supportUrl, setSupportUrl] = useState("");
+  const [supportMonthlyUrl, setSupportMonthlyUrl] = useState("");
   const [menuLoading, setMenuLoading] = useState(true);
 
   useEffect(() => {
@@ -190,6 +193,9 @@ export default function HomePage() {
         const settings = (settingsRes?.data ?? []) as Setting[];
         const pdfSetting = settings.find((setting) => setting.setting_key === "menu_pdf_url");
         setMenuPdfUrl(pdfSetting?.setting_value?.trim() ?? "");
+        const settingValue = (key: string) => settings.find((setting) => setting.setting_key === key)?.setting_value;
+        setSupportUrl(safeHttpsUrl(settingValue("support_url")));
+        setSupportMonthlyUrl(safeHttpsUrl(settingValue("support_monthly_url")));
       })
       .catch(() => undefined)
       .finally(() => setMenuLoading(false));
@@ -332,14 +338,40 @@ export default function HomePage() {
                   <div className="before-heading font-primary color">{t.story.eyebrow}</div>
                   <h1 className="font-secondary display-4 fw-bold">{t.story.heading}</h1>
                   <p className="lead">{t.story.body}</p>
-                  <p className="mt-3 mb-0">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/demos/burger/images/others/das-house-owners.jpg"
+                    className="img-fluid rounded my-4"
+                    alt="Das House owners with cafe cats"
+                    loading="lazy"
+                  />
+                  {supportUrl && <p className="mb-0">{t.support.blurb}</p>}
+                  <div className="d-flex flex-wrap justify-content-center gap-2 mt-3">
+                    {supportUrl && (
+                      <a
+                        href={supportUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="button button-large button-rounded px-4 fw-semibold m-0"
+                        style={{ backgroundColor: "#f70000", color: "#fff" }}
+                      >
+                        <i className="icon-heart" aria-hidden="true" /> {t.support.cta}
+                      </a>
+                    )}
                     <a
                       href="/adopt"
-                      className="button button-large button-rounded px-4 button-border button-light button-white fw-semibold"
+                      className="button button-large button-rounded px-4 button-border button-light button-white fw-semibold m-0"
                     >
                       {t.story.adoptCta}
                     </a>
-                  </p>
+                  </div>
+                  {supportUrl && supportMonthlyUrl && (
+                    <p className="mt-3 mb-0">
+                      <a href={supportMonthlyUrl} target="_blank" rel="noopener noreferrer" className="color text-decoration-underline">
+                        {t.support.monthlyCta}
+                      </a>
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

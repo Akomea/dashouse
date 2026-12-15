@@ -10,8 +10,28 @@ import { defaultBusinessInfo, phoneTelHref } from "@/lib/business-info";
 const LOGO_SRC = "/demos/burger/images/logo-hakane3.png";
 const LOGO_FALLBACK = "/demos/burger/images/das-logo.svg";
 const STICKY_SCROLL_THRESHOLD = 50;
+const XMAS_BULB_COUNT = 40;
 
-export function SiteHeader({ phone }: { phone?: string | null }) {
+function SantaHat() {
+  return (
+    <svg className="xmas-santa-hat" viewBox="0 0 64 56" aria-hidden="true" focusable="false">
+      <path d="M8 44 C14 22 28 6 46 8 C54 9 58 16 57 26 L52 24 C50 18 46 16 42 18 C36 22 34 34 34 44 Z" fill="#d42426" />
+      <path d="M42 18 C46 16 50 18 52 24 L57 26 C56 22 52 14 46 13 Z" fill="#a51b1d" />
+      <rect x="4" y="40" width="40" height="11" rx="5.5" fill="#fff" />
+      <circle cx="56" cy="29" r="6" fill="#fff" />
+    </svg>
+  );
+}
+
+export function SiteHeader({
+  phone,
+  christmas = false,
+  supportUrl = ""
+}: {
+  phone?: string | null;
+  christmas?: boolean;
+  supportUrl?: string;
+}) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [logoSrc, setLogoSrc] = useState(LOGO_SRC);
@@ -79,7 +99,7 @@ export function SiteHeader({ phone }: { phone?: string | null }) {
   return (
     <header
       id="header"
-      className={`${isHome ? "transparent-header dark" : "dark"} header-size-md`}
+      className={`${isHome ? "transparent-header dark" : "dark"} header-size-md${christmas ? " christmas-header" : ""}`}
       data-sticky-class="dark-color"
       data-sticky-shrink-offset="0"
     >
@@ -87,6 +107,7 @@ export function SiteHeader({ phone }: { phone?: string | null }) {
         <div className="container">
           <div className="header-row">
             <div id="logo">
+              {christmas && <SantaHat />}
               <Link href="/" className="standard-logo" data-dark-logo={logoSrc} data-sticky-logo={logoSrc}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -197,6 +218,15 @@ export function SiteHeader({ phone }: { phone?: string | null }) {
                     </li>
                   </>
                 )}
+                {supportUrl && (
+                  <li className="menu-item support-menu-item">
+                    <a className="menu-link" href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={closeMenu}>
+                      <div className="support-pill">
+                        <i className="icon-heart" aria-hidden="true" /> {t.support.navLabel}
+                      </div>
+                    </a>
+                  </li>
+                )}
                 <li className="menu-item lang-toggle-item">
                   <div className="menu-link lang-toggle" role="group" aria-label={t.nav.langLabel}>
                     <button
@@ -229,6 +259,13 @@ export function SiteHeader({ phone }: { phone?: string | null }) {
             </nav>
           </div>
         </div>
+        {christmas && (
+          <ul className="xmas-lights" aria-hidden="true">
+            {Array.from({ length: XMAS_BULB_COUNT }, (_, i) => (
+              <li key={i} />
+            ))}
+          </ul>
+        )}
       </div>
       <div className="header-wrap-clone" />
     </header>

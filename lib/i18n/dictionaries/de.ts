@@ -26,6 +26,12 @@ export const de: Dictionary = {
     body: "Hier warten großer Kaffee, handgemachte Cocktails und pelzige Freunde auf dich. Mit über 500 geretteten und vermittelten Katzen und Hunden hilft jeder Besuch, diese Reise fortzusetzen.",
     adoptCta: "Interesse an einer Adoption? Zum Antrag",
   },
+  support: {
+    navLabel: "Unterstützen & Spenden",
+    cta: "Unterstützen & Spenden",
+    monthlyCta: "Oder werde monatliche:r Katzenpat:in",
+    blurb: "Jeder Beitrag hilft bei Futter, Katzenstreu und Tierarztkosten für unsere Schützlinge.",
+  },
   menu: {
     cafeEyebrow: "DASHOUSE Cafe Bar",
     heading: "Menü",

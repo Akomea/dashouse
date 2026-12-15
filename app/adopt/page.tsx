@@ -7,6 +7,7 @@ import {
   type AdoptFieldKey,
 } from "@/lib/adopt";
 import { useLanguage, useT } from "@/lib/i18n/language-context";
+import { safeHttpsUrl } from "@/lib/support-links";
 import "./adopt.css";
 
 type Status = "idle" | "submitting" | "success" | "error";
@@ -65,6 +66,7 @@ export default function AdoptPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [fieldErrors, setFieldErrors] = useState<AdoptFieldErrors>({});
   const [storageDown, setStorageDown] = useState(false);
+  const [supportUrl, setSupportUrl] = useState("");
   const pendingOutageScroll = useRef(false);
 
   useEffect(() => {
@@ -79,6 +81,15 @@ export default function AdoptPage() {
       .then((res) => res.json())
       .then((data) => {
         if (!cancelled && data?.accepting === false) setStorageDown(true);
+      })
+      .catch(() => undefined);
+    fetch("/api/settings")
+      .then((res) => res.json())
+      .then((data) => {
+        const setting = (data?.data ?? []).find(
+          (s: { setting_key: string }) => s.setting_key === "support_url"
+        );
+        if (!cancelled) setSupportUrl(safeHttpsUrl(setting?.setting_value));
       })
       .catch(() => undefined);
     return () => {
@@ -199,6 +210,11 @@ export default function AdoptPage() {
           <a className="adopt-btn adopt-btn-ghost" href={PDF_HREF} download>
             {t.adopt.download}
           </a>
+          {supportUrl && (
+            <a className="adopt-btn adopt-btn-support" href={supportUrl} target="_blank" rel="noopener noreferrer">
+              <i className="icon-heart" aria-hidden="true" /> {t.support.cta}
+            </a>
+          )}
         </div>
       </header>
 

@@ -2,7 +2,7 @@
 
 import { useT } from "@/lib/i18n/language-context";
 
-export function SiteFooter() {
+export function SiteFooter({ supportUrl = "" }: { supportUrl?: string }) {
   const t = useT();
 
   return (
@@ -24,6 +24,19 @@ export function SiteFooter() {
             </div>
             <div className="col-md-6 text-center text-md-end">
               <div className="d-flex justify-content-center justify-content-md-end">
+                {supportUrl && (
+                  <a
+                    href={supportUrl}
+                    className="social-icon si-small si-colored nobottommargin si-kofi"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={t.support.cta}
+                    title={t.support.cta}
+                  >
+                    <i className="icon-coffee" />
+                    <i className="icon-coffee" />
+                  </a>
+                )}
                 <a
                   href="https://www.instagram.com/dashousevienna"
                   className="social-icon si-small si-colored nobottommargin si-instagram"

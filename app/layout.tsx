@@ -4,6 +4,8 @@ import "./globals.css";
 import { SiteLayoutWrapper } from "@/components/site-layout-wrapper";
 import { LocalBusinessJsonLd } from "@/components/local-business-json-ld";
 import { getBusinessInfo } from "@/lib/get-business-info";
+import { getChristmasMode } from "@/lib/seasonal";
+import { getSupportLinks } from "@/lib/support";
 
 const SITE_URL = "https://dashouse.at";
 const TITLE = "Das House | Dein gemütliches Revier im Sechsten";
@@ -29,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const business = await getBusinessInfo();
+  const [business, christmas, support] = await Promise.all([getBusinessInfo(), getChristmasMode(), getSupportLinks()]);
 
   return (
     <html lang="de" dir="ltr">
@@ -56,7 +58,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="stretched">
         <div className="body-overlay" />
         <div id="wrapper" className="clearfix">
-          <SiteLayoutWrapper phone={business.phone}>{children}</SiteLayoutWrapper>
+          <SiteLayoutWrapper phone={business.phone} christmas={christmas} support={support}>{children}</SiteLayoutWrapper>
         </div>
         <Analytics />
       </body>

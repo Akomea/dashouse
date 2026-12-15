@@ -71,3 +71,122 @@ button {
   font-weight: 700;
   border: 0;
 }
+
+/* Christmas mode (toggled via the christmas_mode setting) */
+.christmas-header #logo {
+  position: relative;
+}
+
+.xmas-santa-hat {
+  position: absolute;
+  top: 4px;
+  left: -6px;
+  width: 46px;
+  height: auto;
+  transform: rotate(-18deg);
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.xmas-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -14px;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0 8px;
+  list-style: none;
+  overflow: hidden;
+  height: 22px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.xmas-lights::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 2px;
+  border-top: 2px solid #2b3a2b;
+}
+
+.xmas-lights li {
+  position: relative;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 13px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #f5d76e;
+  box-shadow: 0 2px 12px 3px rgba(245, 215, 110, 0.75);
+  animation: xmas-twinkle 1.6s ease-in-out infinite alternate;
+}
+
+.xmas-lights li::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 1px;
+  width: 6px;
+  height: 5px;
+  border-radius: 2px;
+  background: #3a3a3a;
+}
+
+.xmas-lights li:nth-child(4n + 1) {
+  background: #e63946;
+  box-shadow: 0 2px 12px 3px rgba(230, 57, 70, 0.75);
+}
+
+.xmas-lights li:nth-child(4n + 2) {
+  background: #2ecc71;
+  box-shadow: 0 2px 12px 3px rgba(46, 204, 113, 0.75);
+  animation-delay: 0.4s;
+}
+
+.xmas-lights li:nth-child(4n + 3) {
+  background: #3fa9f5;
+  box-shadow: 0 2px 12px 3px rgba(63, 169, 245, 0.75);
+  animation-delay: 0.8s;
+}
+
+.xmas-lights li:nth-child(4n) {
+  animation-delay: 1.2s;
+}
+
+.xmas-lights li:nth-child(n + 21) {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .xmas-lights li:nth-child(n + 21) {
+    display: block;
+  }
+}
+
+@keyframes xmas-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .xmas-santa-hat {
+    width: 34px;
+    left: -4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-lights li {
+    animation: none;
+  }
+}

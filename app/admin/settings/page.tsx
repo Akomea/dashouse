@@ -1,11 +1,13 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import QRCode from "qrcode";
 import {
   assertMenuPdfSize,
   MENU_PDF_FOLDER,
   parseUploadResponse
 } from "@/lib/menu-pdf-upload";
+import { safeHttpsUrl } from "@/lib/support-links";
 
 type Setting = {
   id: number;
@@ -36,6 +38,9 @@ export default function AdminSettingsPage() {
   const [settings, setSettings] = useState<Setting[]>([]);
   const [message, setMessage] = useState<{ type: "success" | "danger"; text: string } | null>(null);
   const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [savingChristmas, setSavingChristmas] = useState(false);
+  const [savingSupport, setSavingSupport] = useState(false);
+  const [supportQr, setSupportQr] = useState("");
 
   const load = useCallback(async () => {
     const res = await fetch("/api/settings");
@@ -73,7 +78,8 @@ export default function AdminSettingsPage() {
   async function saveSetting(
     setting_key: string,
     setting_value: string,
-    description: string
+    description: string,
+    setting_type = "text"
   ) {
     const res = await fetch("/api/settings", {
       method: "PUT",
@@ -81,7 +87,7 @@ export default function AdminSettingsPage() {
       body: JSON.stringify({
         setting_key,
         setting_value,
-        setting_type: "text",
+        setting_type,
         description
       })
     });
@@ -92,6 +98,77 @@ export default function AdminSettingsPage() {
     settings.find((setting) => setting.setting_key === "menu_pdf_url")?.setting_value ?? "";
   const menuPdfPublicId =
     settings.find((setting) => setting.setting_key === "menu_pdf_public_id")?.setting_value ?? "";
+
+  const christmasMode =
+    settings.find((setting) => setting.setting_key === "christmas_mode")?.setting_value === "true";
+
+  async function onToggleChristmas(enabled: boolean) {
+    setSavingChristmas(true);
+    setMessage(null);
+    try {
+      const result = await saveSetting(
+        "christmas_mode",
+        enabled ? "true" : "false",
+        "Show Christmas decorations (snow, lights, Santa hat) on the public site",
+        "boolean"
+      );
+      if (!result.success) {
+        setMessage({ type: "danger", text: result.error ?? "Failed to save Christmas mode." });
+        return;
+      }
+      setMessage({ type: "success", text: `Christmas mode ${enabled ? "enabled" : "disabled"}.` });
+      await load();
+    } catch (error) {
+      setMessage({ type: "danger", text: `Failed to save Christmas mode: ${(error as Error).message}` });
+    } finally {
+      setSavingChristmas(false);
+    }
+  }
+
+  const supportUrl =
+    settings.find((setting) => setting.setting_key === "support_url")?.setting_value ?? "";
+  const supportMonthlyUrl =
+    settings.find((setting) => setting.setting_key === "support_monthly_url")?.setting_value ?? "";
+
+  useEffect(() => {
+    const url = safeHttpsUrl(supportUrl);
+    if (!url) {
+      setSupportQr("");
+      return;
+    }
+    QRCode.toDataURL(url, { width: 1024, margin: 2 })
+      .then(setSupportQr)
+      .catch(() => setSupportQr(""));
+  }, [supportUrl]);
+
+  async function onSaveSupport(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const url = String(form.get("support_url") ?? "").trim();
+    const monthlyUrl = String(form.get("support_monthly_url") ?? "").trim();
+    if ((url && !safeHttpsUrl(url)) || (monthlyUrl && !safeHttpsUrl(monthlyUrl))) {
+      setMessage({ type: "danger", text: "Support links must start with https://" });
+      return;
+    }
+    setSavingSupport(true);
+    setMessage(null);
+    try {
+      const [urlSave, monthlySave] = await Promise.all([
+        saveSetting("support_url", url, "Ko-fi page for one-off support/donations (empty hides the buttons)"),
+        saveSetting("support_monthly_url", monthlyUrl, "Ko-fi memberships page for monthly cat sponsors")
+      ]);
+      if (!urlSave.success || !monthlySave.success) {
+        setMessage({ type: "danger", text: urlSave.error ?? monthlySave.error ?? "Failed to save support links." });
+        return;
+      }
+      setMessage({ type: "success", text: "Support links saved." });
+      await load();
+    } catch (error) {
+      setMessage({ type: "danger", text: `Failed to save support links: ${(error as Error).message}` });
+    } finally {
+      setSavingSupport(false);
+    }
+  }
 
   async function onUploadMenuPdf(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -172,6 +249,54 @@ export default function AdminSettingsPage() {
         <p style={{ margin: 0, fontSize: "0.9rem", color: "#6c757d" }}>
           Login uses environment variables <code>ADMIN_USER</code> and <code>ADMIN_PASSWORD</code>. To change the password, update these in your environment (e.g. <code>.env</code>) and redeploy.
         </p>
+      </div>
+
+      <div className="admin-card">
+        <h3 style={{ margin: "0 0 0.5rem" }}>Seasonal decorations</h3>
+        <p style={{ marginTop: 0, fontSize: "0.9rem", color: "#6c757d" }}>
+          Adds falling snow, twinkling lights on the header and a Santa hat on the logo across the public site.
+        </p>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }}>
+          <input
+            type="checkbox"
+            checked={christmasMode}
+            disabled={savingChristmas}
+            onChange={(e) => onToggleChristmas(e.target.checked)}
+          />
+          <span>{savingChristmas ? "Saving..." : "Christmas mode"}</span>
+        </label>
+      </div>
+
+      <div className="admin-card">
+        <h3 style={{ margin: "0 0 0.5rem" }}>Support &amp; Donations</h3>
+        <p style={{ marginTop: 0, fontSize: "0.9rem", color: "#6c757d" }}>
+          Ko-fi links for the &quot;Support &amp; Donate&quot; buttons in the header, story section and footer. Leave the first field empty to hide them.
+        </p>
+        <form onSubmit={onSaveSupport} key={`${supportUrl}|${supportMonthlyUrl}`}>
+          <div className="admin-form-group">
+            <label>One-off support link</label>
+            <input name="support_url" type="url" placeholder="https://ko-fi.com/yourpage" defaultValue={supportUrl} />
+          </div>
+          <div className="admin-form-group">
+            <label>Monthly sponsor link (optional)</label>
+            <input name="support_monthly_url" type="url" placeholder="https://ko-fi.com/yourpage/tiers" defaultValue={supportMonthlyUrl} />
+          </div>
+          <button type="submit" className="admin-btn admin-btn-primary" disabled={savingSupport}>
+            {savingSupport ? "Saving..." : "Save support links"}
+          </button>
+        </form>
+        {supportQr && (
+          <div style={{ marginTop: "1rem" }}>
+            <p style={{ margin: "0 0 0.5rem", fontSize: "0.9rem", color: "#6c757d" }}>
+              QR code for table cards, receipts and the menu PDF:
+            </p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={supportQr} alt="QR code for the support link" width={160} height={160} style={{ display: "block", marginBottom: 8 }} />
+            <a href={supportQr} download="dashouse-support-qr.png" className="admin-btn admin-btn-primary">
+              Download PNG
+            </a>
+          </div>
+        )}
       </div>
 
       <div className="admin-card">

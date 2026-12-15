@@ -24,6 +24,12 @@ export type Dictionary = {
     body: string;
     adoptCta: string;
   };
+  support: {
+    navLabel: string;
+    cta: string;
+    monthlyCta: string;
+    blurb: string;
+  };
   menu: {
     cafeEyebrow: string;
     heading: string;
@@ -184,6 +190,12 @@ export const en: Dictionary = {
     heading: "Coffee, Cocktails, and Adorable Cats",
     body: "Where great coffee, handcrafted cocktails, and the company of furry friends await you! With over 500 cats and dogs rescued and adopted, every sip you take and every moment you spend here helps us continue this incredible journey.",
     adoptCta: "Interested in adopting? Fill out our form",
+  },
+  support: {
+    navLabel: "Support & Donate",
+    cta: "Support & Donate",
+    monthlyCta: "Or become a monthly cat sponsor",
+    blurb: "Every contribution helps cover food, litter and vet bills for our rescues.",
   },
   menu: {
     cafeEyebrow: "DASHOUSE Cafe Bar",

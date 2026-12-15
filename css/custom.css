@@ -42,3 +42,22 @@
   user-select: none;
 }
 
+
+.support-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  background-color: #f70000;
+  color: #fff;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.support-menu-item .menu-link:hover .support-pill,
+.support-menu-item .menu-link:focus-visible .support-pill {
+  background-color: #d10000;
+}
+
+.si-colored.si-kofi { background-color: #29abe0 !important; }

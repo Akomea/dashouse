@@ -4,14 +4,20 @@ import { usePathname } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { GotoTop } from "@/components/goto-top";
+import { ChristmasSnow } from "@/components/christmas-snow";
 import { LanguageProvider } from "@/lib/i18n/language-context";
+import { emptySupportLinks, type SupportLinks } from "@/lib/support-links";
 
 export function SiteLayoutWrapper({
   children,
-  phone
+  phone,
+  christmas = false,
+  support = emptySupportLinks
 }: {
   children: React.ReactNode;
   phone?: string | null;
+  christmas?: boolean;
+  support?: SupportLinks;
 }) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith("/admin");
@@ -22,10 +28,11 @@ export function SiteLayoutWrapper({
 
   return (
     <LanguageProvider>
-      <SiteHeader phone={phone} />
+      <SiteHeader phone={phone} christmas={christmas} supportUrl={support.url} />
       {children}
-      <SiteFooter />
+      <SiteFooter supportUrl={support.url} />
       <GotoTop />
+      {christmas && <ChristmasSnow />}
     </LanguageProvider>
   );
 }
