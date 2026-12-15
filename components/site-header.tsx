@@ -149,11 +149,6 @@ export function SiteHeader({
                       </a>
                     </li>
                     <li className="menu-item">
-                      <a className="menu-link" href="#story" onClick={closeMenu}>
-                        <div>{t.nav.story}</div>
-                      </a>
-                    </li>
-                    <li className="menu-item">
                       <a className="menu-link" href="#menu" onClick={closeMenu}>
                         <div>{t.nav.menu}</div>
                       </a>
@@ -173,22 +168,12 @@ export function SiteHeader({
                         <div>{t.nav.adopt}</div>
                       </Link>
                     </li>
-                    <li className="menu-item">
-                      <a className="menu-link" href="#contact" data-offset="20" onClick={closeMenu}>
-                        <div>{t.nav.contact}</div>
-                      </a>
-                    </li>
                   </>
                 ) : (
                   <>
                     <li className="menu-item">
                       <Link href="/" className="menu-link">
                         <div>{t.nav.home}</div>
-                      </Link>
-                    </li>
-                    <li className="menu-item">
-                      <Link href="/#story" className="menu-link">
-                        <div>{t.nav.story}</div>
                       </Link>
                     </li>
                     <li className="menu-item">
@@ -209,11 +194,6 @@ export function SiteHeader({
                     <li className={`menu-item ${pathname === "/adopt" ? "current" : ""}`}>
                       <Link href="/adopt" className="menu-link">
                         <div>{t.nav.adopt}</div>
-                      </Link>
-                    </li>
-                    <li className="menu-item">
-                      <Link href="/#contact" className="menu-link">
-                        <div>{t.nav.contact}</div>
                       </Link>
                     </li>
                   </>

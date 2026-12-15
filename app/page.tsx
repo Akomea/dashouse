@@ -467,7 +467,7 @@ export default function HomePage() {
                               src={imageSrc}
                               alt={categoryName}
                               className="img-fluid"
-                              style={{ maxWidth: 320, height: "auto", borderRadius: 8 }}
+                              style={{ maxWidth: 420, height: "auto", borderRadius: 8 }}
                               onError={(e) => {
                                 const el = e.target as HTMLImageElement;
                                 el.src = CATEGORY_IMAGE_SVG_FALLBACKS[categoryName] ?? "/demos/burger/images/svg/burger.svg";
