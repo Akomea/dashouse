@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 
 const PX_PER_SECOND = 15;
-const WALK_PORTION = 0.7;
+const PAUSE_MS = 500;
 
 export function WalkingCat() {
   const trackRef = useRef<HTMLDivElement>(null);
+  const catRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
 
@@ -36,21 +37,36 @@ export function WalkingCat() {
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!enabled || !track) return;
-    const update = () => {
-      const distance = track.clientWidth + (track.firstElementChild as HTMLElement).offsetWidth;
-      track.style.setProperty("--walking-cat-duration", `${distance / PX_PER_SECOND / WALK_PORTION}s`);
+    const cat = catRef.current;
+    if (!enabled || !track || !cat) return;
+    let anim: Animation | undefined;
+    let timer = 0;
+    const run = () => {
+      const distance = track.clientWidth + cat.offsetWidth;
+      anim?.cancel();
+      anim = cat.animate(
+        [{ transform: `translateX(${-cat.offsetWidth}px)` }, { transform: `translateX(${track.clientWidth}px)` }],
+        { duration: (distance / PX_PER_SECOND) * 1000, fill: "forwards" }
+      );
+      anim.onfinish = () => {
+        timer = window.setTimeout(run, PAUSE_MS);
+      };
     };
-    const observer = new ResizeObserver(update);
+    const observer = new ResizeObserver(run);
     observer.observe(track);
-    return () => observer.disconnect();
+    run();
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      anim?.cancel();
+    };
   }, [enabled]);
 
   if (!enabled) return null;
 
   return (
     <div ref={trackRef} className="walking-cat-track" aria-hidden="true">
-      <div className="walking-cat">
+      <div ref={catRef} className="walking-cat">
         <div ref={containerRef} className="walking-cat-lottie" />
       </div>
     </div>
