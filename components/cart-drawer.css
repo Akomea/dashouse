@@ -67,11 +67,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  width: 100%;
   padding: 18px 20px;
   border-bottom: 1px solid #e8e8e6;
 }
 
 .cart-drawer-header h2 {
+  flex: 1;
   font-family: "Dosis", sans-serif;
   font-weight: 700;
   font-size: 1.3rem;
@@ -79,19 +82,48 @@
 }
 
 .cart-drawer-close {
-  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  padding: 0 0 2px;
+  border: 1px solid #2c3e50;
+  border-radius: 50%;
   background: transparent;
-  font-size: 1.8rem;
+  font-size: 1.5rem;
   line-height: 1;
   color: #2c3e50;
   cursor: pointer;
-  padding: 0 4px;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.cart-drawer-close:hover,
+.cart-drawer-close:focus-visible {
+  background: #2c3e50;
+  color: #fff;
 }
 
 .cart-drawer-empty {
-  padding: 40px 20px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 40px 20px calc(40px + env(safe-area-inset-bottom));
   text-align: center;
   color: #6b7280;
+}
+
+.cart-drawer-empty p {
+  margin: 0;
+}
+
+.cart-drawer-empty .gift-add-btn {
+  border: 1px solid #2c3e50;
 }
 
 .cart-drawer-lines {

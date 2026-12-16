@@ -105,6 +105,7 @@ export type Dictionary = {
     cartTitle: string;
     cartEmpty: string;
     continueShopping: string;
+    visitGiftShop: string;
     remove: string;
     country: string;
     euOnly: string;
@@ -360,6 +361,7 @@ export const en: Dictionary = {
     cartTitle: "Your cart",
     cartEmpty: "Your cart is empty.",
     continueShopping: "Continue shopping",
+    visitGiftShop: "Visit Gift Shop",
     remove: "Remove",
     country: "Shipping country",
     euOnly: "We currently ship within the EU only.",

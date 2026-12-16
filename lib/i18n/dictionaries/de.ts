@@ -108,6 +108,7 @@ export const de: Dictionary = {
     cartTitle: "Dein Warenkorb",
     cartEmpty: "Dein Warenkorb ist leer.",
     continueShopping: "Weiter einkaufen",
+    visitGiftShop: "Zum Geschenkeshop",
     remove: "Entfernen",
     country: "Lieferland",
     euOnly: "Wir liefern derzeit nur innerhalb der EU.",

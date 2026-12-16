@@ -45,9 +45,9 @@ export function CartDrawer() {
         {lines.length === 0 ? (
           <div className="cart-drawer-empty">
             <p>{t.giftShop.cartEmpty}</p>
-            <button type="button" className="btn gift-add-btn" onClick={closeDrawer}>
-              {t.giftShop.continueShopping}
-            </button>
+            <Link href="/gift-shop" className="btn gift-add-btn" onClick={closeDrawer}>
+              {t.giftShop.visitGiftShop}
+            </Link>
           </div>
         ) : (
           <>

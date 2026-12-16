@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toCartLine, useCart } from "@/components/cart-context";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -27,6 +28,7 @@ function Breadcrumbs({ name }: { name: string }) {
 function PurchasePanel({ item, onImage }: { item: ShopItem; onImage: (url: string) => void }) {
   const { t, locale } = useLanguage();
   const { add, openDrawer } = useCart();
+  const router = useRouter();
   const { colors, sizes } = useMemo(() => variantOptions(item.variants), [item]);
   const useOptions = colors.length > 0 || sizes.length > 0;
   const [color, setColor] = useState<string | null>(colors[0] ?? null);
@@ -62,6 +64,12 @@ function PurchasePanel({ item, onImage }: { item: ShopItem; onImage: (url: strin
     if (!variant) return;
     add(toCartLine(item, variant, quantity));
     openDrawer();
+  };
+
+  const buyNow = () => {
+    if (!variant) return;
+    add(toCartLine(item, variant, quantity));
+    router.push("/gift-shop/cart");
   };
 
   const price = variant ? formatEuro(variant.price_cents, locale) : "—";
@@ -168,6 +176,9 @@ function PurchasePanel({ item, onImage }: { item: ShopItem; onImage: (url: strin
             {variant ? t.giftShop.addToCart : t.giftShop.unavailableCombo}
           </button>
         </div>
+        <button type="button" className="btn pdp-buy-now" disabled={!variant} onClick={buyNow}>
+          {t.giftShop.buyNow}
+        </button>
       </div>
 
       <ul className="pdp-trust">
