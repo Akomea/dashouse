@@ -270,7 +270,7 @@ export default function AdminSettingsPage() {
       <div className="admin-card">
         <h3 style={{ margin: "0 0 0.5rem" }}>Support &amp; Donations</h3>
         <p style={{ marginTop: 0, fontSize: "0.9rem", color: "#6c757d" }}>
-          Ko-fi links for the &quot;Support &amp; Donate&quot; buttons in the header, story section and footer. Leave the first field empty to hide them.
+          The &quot;Support &amp; Donate&quot; buttons in the header, story, footer and adoption page scroll to the Support section on the homepage, which embeds your Ko-fi panel. Use your Ko-fi page link (https://ko-fi.com/yourpage) so the panel can be shown. Leave the first field empty to hide the section and buttons.
         </p>
         <form onSubmit={onSaveSupport} key={`${supportUrl}|${supportMonthlyUrl}`}>
           <div className="admin-form-group">

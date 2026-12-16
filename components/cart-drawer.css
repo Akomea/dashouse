@@ -1,0 +1,267 @@
+/* Buttons shared with cart page */
+.gift-add-btn,
+.gift-checkout-btn {
+  background: #fbaf32;
+  color: #2c3e50;
+  font-weight: 700;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 22px;
+}
+
+.gift-add-btn:hover,
+.gift-checkout-btn:hover {
+  background: #e99c1c;
+  color: #2c3e50;
+}
+
+.gift-add-btn:disabled,
+.gift-checkout-btn:disabled {
+  opacity: 0.6;
+}
+
+/* Mini cart drawer */
+.cart-drawer-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cart-drawer-root.open {
+  pointer-events: auto;
+}
+
+.cart-drawer-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 24, 28, 0.45);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.cart-drawer-root.open .cart-drawer-backdrop {
+  opacity: 1;
+}
+
+.cart-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 100%);
+  background: #fff;
+  color: #2c3e50;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 200ms ease;
+}
+
+.cart-drawer-root.open .cart-drawer {
+  transform: none;
+}
+
+.cart-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid #e8e8e6;
+}
+
+.cart-drawer-header h2 {
+  font-family: "Dosis", sans-serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  margin: 0;
+}
+
+.cart-drawer-close {
+  border: 0;
+  background: transparent;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: #2c3e50;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.cart-drawer-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: #6b7280;
+}
+
+.cart-drawer-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.cart-drawer-line {
+  display: flex;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #f0f0ee;
+}
+
+.cart-drawer-line img,
+.cart-drawer-thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #f3f3f1;
+  flex-shrink: 0;
+}
+
+.cart-drawer-line-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.cart-drawer-variant {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.cart-drawer-line-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.cart-drawer-remove {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 13px;
+  color: #6b7280;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cart-drawer-price {
+  font-weight: 700;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.cart-drawer-footer {
+  padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
+  border-top: 1px solid #e8e8e6;
+}
+
+.cart-drawer-subtotal {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.05rem;
+}
+
+.cart-drawer-note {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 4px 0 14px;
+}
+
+.cart-drawer-secondary {
+  border: 1px solid #2c3e50;
+  color: #2c3e50;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+.cart-drawer-secondary:hover {
+  background: #2c3e50;
+  color: #fff;
+}
+
+.cart-qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #cfcfcf;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.cart-qty button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  color: #2c3e50;
+  cursor: pointer;
+}
+
+.cart-qty span {
+  min-width: 28px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Header cart */
+.header-cart {
+  display: flex;
+  align-items: center;
+}
+
+@media (min-width: 992px) {
+  .header-cart {
+    order: 6;
+    margin-left: 8px;
+  }
+}
+
+.header-cart-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.header-cart-btn:hover,
+.header-cart-btn:focus-visible {
+  color: #fbaf32;
+}
+
+.header-cart-count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #fbaf32;
+  color: #2c3e50;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-drawer-backdrop,
+  .cart-drawer {
+    transition: none !important;
+  }
+}

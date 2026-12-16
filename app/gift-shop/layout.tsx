@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./gift-shop.css";
 
 export const metadata: Metadata = {
   title: "Geschenkeladen | Das House Katzenkaffee Wien 1060",

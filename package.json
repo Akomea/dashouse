@@ -6,7 +6,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --experimental-strip-types --test lib/menu-pdf-upload.test.ts",
+    "test": "node --experimental-strip-types --test lib/menu-pdf-upload.test.ts lib/shop.test.ts lib/support-links.test.ts",
     "db:schema": "node scripts/apply-neon-schema.mjs",
     "db:dump-supabase": "./scripts/dump-supabase.sh",
     "db:seed-neon": "./scripts/seed-neon-from-dump.sh",
@@ -24,6 +24,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-snowfall": "2.4.0",
+    "stripe": "23.2.0",
     "zod": "^3.24.1"
   },
   "devDependencies": {

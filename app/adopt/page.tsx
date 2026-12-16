@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   validateAdoptPayload,
@@ -211,9 +212,9 @@ export default function AdoptPage() {
             {t.adopt.download}
           </a>
           {supportUrl && (
-            <a className="adopt-btn adopt-btn-support" href={supportUrl} target="_blank" rel="noopener noreferrer">
+            <Link className="adopt-btn adopt-btn-support" href="/#support">
               <i className="icon-heart" aria-hidden="true" /> {t.support.cta}
-            </a>
+            </Link>
           )}
         </div>
       </header>

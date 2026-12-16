@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
+import { useCart } from "@/components/cart-context";
 import type { Locale } from "@/lib/i18n/locales";
 import { defaultBusinessInfo, phoneTelHref } from "@/lib/business-info";
 
@@ -37,6 +38,7 @@ export function SiteHeader({
   const [logoSrc, setLogoSrc] = useState(LOGO_SRC);
   const [isSticky, setIsSticky] = useState(false);
   const { locale, setLocale, t } = useLanguage();
+  const { count: cartCount, openDrawer } = useCart();
 
   useEffect(() => {
     const header = document.getElementById("header");
@@ -126,6 +128,21 @@ export function SiteHeader({
               </Link>
             </div>
 
+            <div className="header-cart">
+              <button
+                type="button"
+                className="header-cart-btn"
+                onClick={() => {
+                  closeMenu();
+                  openDrawer();
+                }}
+                aria-label={`${t.giftShop.cartDrawerTitle} (${cartCount})`}
+              >
+                <i className="icon-shopping-cart" aria-hidden="true" />
+                {cartCount > 0 && <span className="header-cart-count">{cartCount}</span>}
+              </button>
+            </div>
+
             <div id="primary-menu-trigger" aria-label="Toggle menu">
               <svg className="svg-trigger" viewBox="0 0 100 100">
                 <path d="m 30,33 h 40 c 3.722839,0 7.5,3.126468 7.5,8.578427 0,5.451959 -2.727029,8.421573 -7.5,8.421573 h -20" />
@@ -186,7 +203,7 @@ export function SiteHeader({
                         <div>{t.nav.reservations}</div>
                       </Link>
                     </li>
-                    <li className={`menu-item ${pathname === "/gift-shop" ? "current" : ""}`}>
+                    <li className={`menu-item ${pathname.startsWith("/gift-shop") ? "current" : ""}`}>
                       <Link href="/gift-shop" className="menu-link">
                         <div>{t.nav.giftShop}</div>
                       </Link>
@@ -200,11 +217,11 @@ export function SiteHeader({
                 )}
                 {supportUrl && (
                   <li className="menu-item support-menu-item">
-                    <a className="menu-link" href={supportUrl} target="_blank" rel="noopener noreferrer" onClick={closeMenu}>
+                    <Link className="menu-link" href={isHome ? "#support" : "/#support"} onClick={closeMenu}>
                       <div className="support-pill">
                         <i className="icon-heart" aria-hidden="true" /> {t.support.navLabel}
                       </div>
-                    </a>
+                    </Link>
                   </li>
                 )}
                 <li className="menu-item lang-toggle-item">

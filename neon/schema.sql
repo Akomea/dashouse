@@ -142,6 +142,48 @@ CREATE TABLE IF NOT EXISTS gift_shop_items (
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+ALTER TABLE gift_shop_items ADD COLUMN IF NOT EXISTS source VARCHAR(16) DEFAULT 'manual';
+ALTER TABLE gift_shop_items ADD COLUMN IF NOT EXISTS printful_product_id BIGINT UNIQUE;
+ALTER TABLE gift_shop_items ADD COLUMN IF NOT EXISTS price_from_cents INTEGER;
+
+CREATE TABLE IF NOT EXISTS shop_variants (
+    id BIGSERIAL PRIMARY KEY,
+    item_id BIGINT NOT NULL REFERENCES gift_shop_items(id) ON DELETE CASCADE,
+    printful_sync_variant_id BIGINT UNIQUE NOT NULL,
+    printful_variant_id BIGINT,
+    name VARCHAR(255) NOT NULL,
+    size VARCHAR(64),
+    color VARCHAR(64),
+    retail_price_cents INTEGER NOT NULL,
+    currency VARCHAR(3) DEFAULT 'EUR',
+    image_url TEXT DEFAULT '',
+    available BOOLEAN DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS shop_orders (
+    id BIGSERIAL PRIMARY KEY,
+    stripe_session_id VARCHAR(255) UNIQUE,
+    status VARCHAR(16) NOT NULL DEFAULT 'pending',
+    email VARCHAR(255) DEFAULT '',
+    name VARCHAR(255) DEFAULT '',
+    phone VARCHAR(64) DEFAULT '',
+    country VARCHAR(2) NOT NULL,
+    shipping_address JSONB,
+    items JSONB NOT NULL,
+    subtotal_cents INTEGER NOT NULL,
+    shipping_cents INTEGER NOT NULL,
+    total_cents INTEGER NOT NULL,
+    currency VARCHAR(3) DEFAULT 'EUR',
+    shipping_rate_id VARCHAR(64) NOT NULL,
+    printful_order_id BIGINT,
+    error TEXT,
+    locale VARCHAR(8) DEFAULT 'de',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 CREATE TABLE IF NOT EXISTS adoption_applications (
     id BIGSERIAL PRIMARY KEY,
     full_name VARCHAR(200) NOT NULL,

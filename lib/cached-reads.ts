@@ -1,5 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { dbQuery } from "@/lib/db";
+import { ensureShopTables } from "@/lib/shop-store";
+import type { ShopItem } from "@/lib/shop";
 
 const REVALIDATE_SECONDS = 3600;
 
@@ -75,17 +77,39 @@ export const getCachedPhotos = unstable_cache(
 
 export const getCachedGiftShopItems = unstable_cache(
   async (activeFilter: string) => {
-    if (activeFilter === "all") {
-      return (await dbQuery`SELECT id, name, description, image_url, active, sort_order, created_at
-                  FROM gift_shop_items
-                  ORDER BY sort_order, name`) as Record<string, unknown>[];
-    }
+    await ensureShopTables();
+    const all = activeFilter === "all";
     const active = activeFilter === "true";
-    return (await dbQuery`SELECT id, name, description, image_url, active, sort_order, created_at
-                  FROM gift_shop_items
-                  WHERE active = ${active}
-                  ORDER BY sort_order, name`) as Record<string, unknown>[];
+    return (await dbQuery`SELECT g.id, g.name, g.description, g.image_url, g.active, g.sort_order, g.created_at,
+                         COALESCE(g.source, 'manual') AS source, g.price_from_cents,
+                         COALESCE((
+                           SELECT json_agg(json_build_object(
+                             'id', v.id, 'name', v.name, 'size', v.size, 'color', v.color,
+                             'price_cents', v.retail_price_cents, 'image_url', v.image_url
+                           ) ORDER BY v.id)
+                           FROM shop_variants v
+                           WHERE v.item_id = g.id AND v.available
+                         ), '[]'::json) AS variants
+                  FROM gift_shop_items g
+                  WHERE ${all} OR g.active = ${active}
+                  ORDER BY g.sort_order, g.name`) as Record<string, unknown>[];
   },
   ["gift-shop"],
   { revalidate: REVALIDATE_SECONDS, tags: [publicCacheTags.giftShop] }
 );
+
+export async function getActiveShopItems(): Promise<ShopItem[]> {
+  try {
+    const rows = (await getCachedGiftShopItems("true")) as unknown as ShopItem[];
+    return rows.map((row) => ({
+      ...row,
+      id: Number(row.id),
+      sort_order: Number(row.sort_order ?? 0),
+      price_from_cents: row.price_from_cents === null ? null : Number(row.price_from_cents),
+      variants: (row.variants ?? []).map((v) => ({ ...v, id: Number(v.id), price_cents: Number(v.price_cents) })),
+    }));
+  } catch (error) {
+    console.error("gift shop items:", error);
+    return [];
+  }
+}

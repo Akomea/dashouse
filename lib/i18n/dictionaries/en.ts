@@ -29,6 +29,11 @@ export type Dictionary = {
     cta: string;
     monthlyCta: string;
     blurb: string;
+    eyebrow: string;
+    heading: string;
+    body1: string;
+    body2: string;
+    panelTitle: string;
   };
   menu: {
     cafeEyebrow: string;
@@ -85,13 +90,67 @@ export type Dictionary = {
   giftShop: {
     title: string;
     subtitle: string;
-    loading: string;
     empty: string;
     noImage: string;
     aboutHeading: string;
     aboutBody: string;
     close: string;
-    giftItemFallback: string;
+    from: string;
+    addToCart: string;
+    color: string;
+    size: string;
+    variant: string;
+    quantity: string;
+    viewCart: string;
+    cartTitle: string;
+    cartEmpty: string;
+    continueShopping: string;
+    remove: string;
+    country: string;
+    euOnly: string;
+    subtotal: string;
+    shipping: string;
+    calculating: string;
+    deliveryDays: string;
+    total: string;
+    checkout: string;
+    redirecting: string;
+    errorGeneric: string;
+    errorUnavailable: string;
+    successTitle: string;
+    successBody: string;
+    inCafe: string;
+    home: string;
+    shopOnline: string;
+    shopOnlineIntro: string;
+    inCafeHeading: string;
+    inCafeIntro: string;
+    itemsCount: string;
+    sortLabel: string;
+    sortFeatured: string;
+    sortPriceAsc: string;
+    sortPriceDesc: string;
+    moreColoursSizes: string;
+    moreColours: string;
+    moreSizes: string;
+    taxNote: string;
+    description: string;
+    shippingHeading: string;
+    shippingBody: string;
+    trustPrinted: string;
+    trustSecure: string;
+    trustSupport: string;
+    inCafeNotice: string;
+    relatedHeading: string;
+    cartDrawerTitle: string;
+    backToShop: string;
+    notFoundTitle: string;
+    notFoundBody: string;
+    decrease: string;
+    increase: string;
+    unavailableCombo: string;
+    buyNow: string;
+    chooseOption: string;
   };
   adopt: {
     title: string;
@@ -224,6 +283,11 @@ export const en: Dictionary = {
     cta: "Support & Donate",
     monthlyCta: "Or become a monthly cat sponsor",
     blurb: "Every contribution helps cover food, litter and vet bills for our rescues.",
+    eyebrow: "Support Us",
+    heading: "Help Us Care for Our Rescues",
+    body1: "Das House is home to rescue cats waiting for their forever families. With your help we've already found loving homes for over 500 cats and dogs.",
+    body2: "Every coffee you send through Ko-fi goes straight to food, litter, vaccinations and vet bills. No amount is too small, and even one coffee makes a difference.",
+    panelTitle: "Support Das House on Ko-fi",
   },
   menu: {
     cafeEyebrow: "DASHOUSE Cafe Bar",
@@ -280,14 +344,68 @@ export const en: Dictionary = {
   giftShop: {
     title: "Das House Gift Shop",
     subtitle: "Take a piece of Das House home with you",
-    loading: "Loading our amazing merchandise...",
     empty: "No gift shop items available at the moment.",
     noImage: "No image",
     aboutHeading: "About Our Merchandise",
     aboutBody:
       "All our merchandise is carefully selected and designed to reflect the spirit of Das House. From cozy t-shirts to beautiful mugs and unique coasters, each item helps support our mission of caring for cats and creating a warm community space.",
     close: "Close",
-    giftItemFallback: "Gift Item",
+    from: "from",
+    addToCart: "Add to cart",
+    color: "Colour",
+    size: "Size",
+    variant: "Option",
+    quantity: "Quantity",
+    viewCart: "View cart",
+    cartTitle: "Your cart",
+    cartEmpty: "Your cart is empty.",
+    continueShopping: "Continue shopping",
+    remove: "Remove",
+    country: "Shipping country",
+    euOnly: "We currently ship within the EU only.",
+    subtotal: "Subtotal",
+    shipping: "Shipping",
+    calculating: "Calculating…",
+    deliveryDays: "{min}–{max} business days",
+    total: "Total",
+    checkout: "Checkout",
+    redirecting: "Redirecting to payment…",
+    errorGeneric: "Something went wrong. Please try again.",
+    errorUnavailable: "Some items in your cart are no longer available. Please remove them and try again.",
+    successTitle: "Thank you for your order!",
+    successBody: "Your payment was received. Your items are printed just for you and will ship within the next few days. You'll receive a confirmation by email.",
+    inCafe: "Available in the café",
+    home: "Home",
+    shopOnline: "Shop online",
+    shopOnlineIntro: "Printed on demand and shipped to you anywhere in the EU.",
+    inCafeHeading: "Only in the café",
+    inCafeIntro: "These pieces are waiting for you at Das House — drop by and pick one up.",
+    itemsCount: "{count} products",
+    sortLabel: "Sort by",
+    sortFeatured: "Featured",
+    sortPriceAsc: "Price: low to high",
+    sortPriceDesc: "Price: high to low",
+    moreColoursSizes: "More colours & sizes available",
+    moreColours: "More colours available",
+    moreSizes: "More sizes available",
+    taxNote: "Incl. VAT · shipping calculated at checkout",
+    description: "Description",
+    shippingHeading: "Shipping & delivery",
+    shippingBody: "Every item is printed just for you after you order and shipped directly to your door. We currently ship within the EU only; shipping costs and the estimated delivery time are shown in your cart before you pay.",
+    trustPrinted: "Printed on demand, just for you",
+    trustSecure: "Secure checkout with Stripe",
+    trustSupport: "Every purchase supports our cats",
+    inCafeNotice: "This item isn't sold online. Visit us at",
+    relatedHeading: "You may also like",
+    cartDrawerTitle: "Cart",
+    backToShop: "Back to the shop",
+    notFoundTitle: "Product not found",
+    notFoundBody: "This product is no longer available or the link is incorrect.",
+    decrease: "Decrease quantity",
+    increase: "Increase quantity",
+    unavailableCombo: "Not available",
+    buyNow: "Buy now",
+    chooseOption: "Choose an option",
   },
   adopt: {
     title: "Cat Adoption Application",

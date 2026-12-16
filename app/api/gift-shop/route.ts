@@ -2,7 +2,9 @@ import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { fail, ok, toBool } from "@/lib/api";
 import { publicCacheTags, getCachedGiftShopItems } from "@/lib/cached-reads";
+import { requireAdmin } from "@/lib/admin-guard";
 import { dbQuery } from "@/lib/db";
+import { ensureShopTables } from "@/lib/shop-store";
 
 export async function GET(req: NextRequest) {
   try {
@@ -17,6 +19,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!(await requireAdmin())) return fail("Unauthorized", 401);
     const body = await req.json();
     if (!body?.name || !body?.image_url) {
       return fail("Missing required fields: name, image_url");
@@ -35,14 +38,16 @@ export async function POST(req: NextRequest) {
 
 export async function PUT(req: NextRequest) {
   try {
+    if (!(await requireAdmin())) return fail("Unauthorized", 401);
     const body = await req.json();
     if (!body?.id) return fail("Missing item ID");
 
+    await ensureShopTables();
     const result = await dbQuery`UPDATE gift_shop_items
       SET
-        name = COALESCE(${body.name}, name),
+        name = CASE WHEN source = 'printful' THEN name ELSE COALESCE(${body.name}, name) END,
         description = COALESCE(${body.description}, description),
-        image_url = COALESCE(${body.image_url}, image_url),
+        image_url = CASE WHEN source = 'printful' THEN image_url ELSE COALESCE(${body.image_url}, image_url) END,
         active = COALESCE(${body.active}, active),
         sort_order = COALESCE(${body.sort_order}, sort_order),
         updated_at = NOW()
@@ -57,6 +62,7 @@ export async function PUT(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
+    if (!(await requireAdmin())) return fail("Unauthorized", 401);
     const body = await req.json();
     if (!body?.id) return fail("Missing item ID");
     await dbQuery`DELETE FROM gift_shop_items WHERE id = ${Number(body.id)}`;

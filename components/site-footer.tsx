@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useT } from "@/lib/i18n/language-context";
 
 export function SiteFooter({ supportUrl = "" }: { supportUrl?: string }) {
@@ -25,17 +26,15 @@ export function SiteFooter({ supportUrl = "" }: { supportUrl?: string }) {
             <div className="col-md-6 text-center text-md-end">
               <div className="d-flex justify-content-center justify-content-md-end">
                 {supportUrl && (
-                  <a
-                    href={supportUrl}
+                  <Link
+                    href="/#support"
                     className="social-icon si-small si-colored nobottommargin si-kofi"
-                    target="_blank"
-                    rel="noopener noreferrer"
                     aria-label={t.support.cta}
                     title={t.support.cta}
                   >
                     <i className="icon-coffee" />
                     <i className="icon-coffee" />
-                  </a>
+                  </Link>
                 )}
                 <a
                   href="https://www.instagram.com/dashousevienna"

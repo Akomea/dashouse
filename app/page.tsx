@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { GoogleReviews } from "@/components/google-reviews";
 import { ReservlyWidget } from "@/components/reservly-widget";
+import { SupportSection } from "@/components/support-section";
 import { defaultBusinessInfo, phoneTelHref } from "@/lib/business-info";
 import { useLanguage } from "@/lib/i18n/language-context";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -202,6 +203,23 @@ export default function HomePage() {
       .finally(() => setMenuLoading(false));
   }, []);
 
+  useEffect(() => {
+    if (menuLoading || !window.location.hash) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const align = () => document.getElementById(id)?.scrollIntoView();
+    const observer = new ResizeObserver(align);
+    const stop = () => {
+      observer.disconnect();
+      clearTimeout(timer);
+      ["wheel", "touchstart", "keydown"].forEach((evt) => window.removeEventListener(evt, stop));
+    };
+    const timer = setTimeout(stop, 4000);
+    ["wheel", "touchstart", "keydown"].forEach((evt) => window.addEventListener(evt, stop, { passive: true }));
+    observer.observe(document.body);
+    align();
+    return stop;
+  }, [menuLoading]);
+
   const grouped = groupByCategory(menuItems, categories);
   const categoryNames = Object.keys(grouped).sort((a, b) => {
     const ca = categories.find((c) => c.name === a);
@@ -350,9 +368,11 @@ export default function HomePage() {
                   <div className="d-flex flex-wrap justify-content-center gap-2 mt-3">
                     {supportUrl && (
                       <a
-                        href={supportUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        href="#support"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          document.getElementById("support")?.scrollIntoView({ behavior: "smooth" });
+                        }}
                         className="button button-large button-rounded px-4 fw-semibold m-0"
                         style={{ backgroundColor: "#f70000", color: "#fff" }}
                       >
@@ -366,13 +386,6 @@ export default function HomePage() {
                       {t.story.adoptCta}
                     </a>
                   </div>
-                  {supportUrl && supportMonthlyUrl && (
-                    <p className="mt-3 mb-0">
-                      <a href={supportMonthlyUrl} target="_blank" rel="noopener noreferrer" className="color text-decoration-underline">
-                        {t.support.monthlyCta}
-                      </a>
-                    </p>
-                  )}
                 </div>
               </div>
             </div>
@@ -499,6 +512,8 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+
+          {supportUrl && <SupportSection supportUrl={supportUrl} supportMonthlyUrl={supportMonthlyUrl} />}
 
           {/* Contact - same structure as index.html #contact */}
           <div
