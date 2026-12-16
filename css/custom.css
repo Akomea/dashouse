@@ -65,18 +65,22 @@
 .support-section { scroll-margin-top: 80px; }
 
 .kofi-panel {
-  max-width: 560px;
+  --kofi-card-height: 511px;
+  max-width: 400px;
+  height: var(--kofi-card-height);
   margin: 0 auto;
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
-  background: #f9f9f9;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  background: transparent;
+}
+
+@media (max-width: 359.98px) {
+  .kofi-panel { --kofi-card-height: 534px; }
 }
 
 .kofi-panel iframe {
   display: block;
   width: 100%;
   border: none;
-  padding: 4px;
-  background: #f9f9f9;
+  background: transparent;
 }
