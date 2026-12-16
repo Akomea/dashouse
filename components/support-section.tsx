@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n/language-context";
 import { kofiPanelSrc } from "@/lib/support-links";
 
@@ -12,6 +13,17 @@ export function SupportSection({
 }) {
   const t = useT();
   const panelSrc = kofiPanelSrc(supportUrl);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [engaged, setEngaged] = useState(false);
+
+  useEffect(() => {
+    if (!panelSrc || engaged) return;
+    const onBlur = () => {
+      if (document.activeElement === iframeRef.current) setEngaged(true);
+    };
+    window.addEventListener("blur", onBlur);
+    return () => window.removeEventListener("blur", onBlur);
+  }, [panelSrc, engaged]);
 
   return (
     <div id="support" className="page-section support-section">
@@ -20,8 +32,8 @@ export function SupportSection({
           <div className="row align-items-center col-mb-50">
             <div className="col-lg-6 order-2 order-lg-1">
               {panelSrc ? (
-                <div className="kofi-panel">
-                  <iframe src={panelSrc} title={t.support.panelTitle} height={712} loading="lazy" />
+                <div className={`kofi-panel${engaged ? " is-engaged" : ""}`}>
+                  <iframe ref={iframeRef} src={panelSrc} title={t.support.panelTitle} height={712} loading="lazy" />
                 </div>
               ) : (
                 <div className="text-center">

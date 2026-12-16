@@ -84,3 +84,12 @@
   border: none;
   background: transparent;
 }
+
+.kofi-panel.is-engaged {
+  --kofi-checkout-height: 1200px;
+  height: auto;
+}
+
+.kofi-panel.is-engaged iframe {
+  height: var(--kofi-checkout-height);
+}

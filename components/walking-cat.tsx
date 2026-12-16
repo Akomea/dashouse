@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 const PX_PER_SECOND = 15;
-const PAUSE_MS = 500;
+const PAUSE_MS = 0;
 
 export function WalkingCat() {
   const trackRef = useRef<HTMLDivElement>(null);
