@@ -17,6 +17,7 @@
     "@neondatabase/serverless": "^0.10.4",
     "@vercel/analytics": "^2.0.1",
     "cloudinary": "^2.5.1",
+    "lottie-web": "^5.12.2",
     "next": "^15.1.4",
     "next-cloudinary": "^6.17.5",
     "nodemailer": "^6.10.0",

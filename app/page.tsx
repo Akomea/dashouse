@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { GoogleReviews } from "@/components/google-reviews";
 import { ReservlyWidget } from "@/components/reservly-widget";
 import { SupportSection } from "@/components/support-section";
+import { WalkingCat } from "@/components/walking-cat";
 import { defaultBusinessInfo, phoneTelHref } from "@/lib/business-info";
 import { useLanguage } from "@/lib/i18n/language-context";
 import type { Dictionary } from "@/lib/i18n/dictionaries";
@@ -325,6 +326,7 @@ export default function HomePage() {
             </div>
           </div>
         </div>
+        <WalkingCat />
       </section>
 
       {/* Content - same structure as index.html #content */}

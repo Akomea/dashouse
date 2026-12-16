@@ -399,3 +399,48 @@ button {
     bottom: 136px;
   }
 }
+
+.walking-cat-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 160px;
+  overflow: clip;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.walking-cat {
+  width: 160px;
+  height: 160px;
+  transform: translateX(-100%);
+  animation: walking-cat-cross var(--walking-cat-duration, 16s) linear infinite;
+}
+
+.walking-cat-lottie {
+  width: 100%;
+  height: 100%;
+  transform: translateY(32%);
+}
+
+@keyframes walking-cat-cross {
+  0% {
+    transform: translateX(-100%);
+  }
+  70%,
+  100% {
+    transform: translateX(100vw);
+  }
+}
+
+@media (max-width: 767px) {
+  .walking-cat-track {
+    height: 110px;
+  }
+
+  .walking-cat {
+    width: 110px;
+    height: 110px;
+  }
+}
