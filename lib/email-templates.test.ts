@@ -25,6 +25,16 @@ test("escapeHtml escapes markup characters", () => {
   assert.equal(escapeHtml(`<a href="x">'&'</a>`), "&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;");
 });
 
+test("shared email header shows the centered signboard instead of plain text", () => {
+  for (const html of [
+    adoptionConfirmationEmail({ locale: "en", name: "Jo" }).html,
+    voucherEmail(base).html,
+    newsletterWelcomeEmail({ locale: "de", unsubscribeUrl: "https://dashouse.at/unsubscribe" }).html,
+  ]) {
+    assert.match(html, /<td align="center"[^>]*>\s*<img src="https:\/\/dashouse\.at\/email-signboard\.png" width="180" height="173" alt="Das House"/);
+  }
+});
+
 test("voucher email escapes user input in html", () => {
   const { html } = voucherEmail(base);
   assert.ok(!html.includes("<script>"));

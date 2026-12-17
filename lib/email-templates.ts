@@ -6,6 +6,7 @@ const TEAL = "#39706a";
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const ADDRESS_DE = "Das House · Gumpendorfer Straße 51 · 1060 Wien";
 const ADDRESS_EN = "Das House · Gumpendorfer Straße 51 · 1060 Vienna";
+const SIGNBOARD_URL = "https://dashouse.at/email-signboard.png";
 
 export function escapeHtml(value: string) {
   return value
@@ -41,7 +42,9 @@ export function emailLayout({
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f3ef;">
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:${FONT};color:${INK};">
-<tr><td style="background:${CARD};padding:20px 32px;font-size:20px;font-weight:700;letter-spacing:0.08em;color:${AMBER};text-transform:uppercase;">Das House</td></tr>
+<tr><td align="center" style="background:#f4f3ef;padding:20px 32px;color:${INK};">
+<img src="${SIGNBOARD_URL}" width="180" height="173" alt="Das House" style="display:block;width:180px;max-width:100%;height:auto;margin:0 auto;border:0;">
+</td></tr>
 <tr><td style="padding:32px;font-size:15px;line-height:1.6;">${bodyHtml}</td></tr>
 <tr><td style="padding:20px 32px;border-top:1px solid #e8e8e6;font-size:12px;line-height:1.5;color:${MUTED};">
 ${escapeHtml(lang === "en" ? ADDRESS_EN : ADDRESS_DE)}${footerHtml ? `<br>${footerHtml}` : ""}
