@@ -63,13 +63,16 @@ export function LocalBusinessJsonLd({ info }: { info: BusinessInfo }) {
     },
     servesCuisine: ["Café", "Vegan", "Breakfast", "Cocktails"],
     priceRange: "€€",
+    hasMenu: `${SITE_URL}/#menu`,
+    acceptsReservations: `${SITE_URL}/#reservations`,
+    sameAs: ["https://www.instagram.com/dashousevienna", "https://www.tiktok.com/@dashousevienna"],
     openingHoursSpecification
   };
 
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }}
     />
   );
 }

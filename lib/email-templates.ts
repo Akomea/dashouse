@@ -1,0 +1,201 @@
+const INK = "#2c3e50";
+const MUTED = "#6b7280";
+const AMBER = "#fbaf32";
+const CARD = "#101010";
+const TEAL = "#39706a";
+const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+const ADDRESS_DE = "Das House · Gumpendorfer Straße 51 · 1060 Wien";
+const ADDRESS_EN = "Das House · Gumpendorfer Straße 51 · 1060 Vienna";
+
+export function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const nl2br = (value: string) => escapeHtml(value).replace(/\r?\n/g, "<br>");
+
+function joinText(lines: string[]) {
+  return lines.filter((line, i, all) => line !== "" || (i > 0 && all[i - 1] !== "")).join("\n").trim();
+}
+
+export function emailLayout({
+  lang,
+  preheader,
+  bodyHtml,
+  footerHtml = "",
+}: {
+  lang: string;
+  preheader: string;
+  bodyHtml: string;
+  footerHtml?: string;
+}) {
+  return `<!DOCTYPE html>
+<html lang="${lang === "en" ? "en" : "de"}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Das House</title></head>
+<body style="margin:0;padding:0;background:#f4f3ef;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f3ef;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;font-family:${FONT};color:${INK};">
+<tr><td style="background:${CARD};padding:20px 32px;font-size:20px;font-weight:700;letter-spacing:0.08em;color:${AMBER};text-transform:uppercase;">Das House</td></tr>
+<tr><td style="padding:32px;font-size:15px;line-height:1.6;">${bodyHtml}</td></tr>
+<tr><td style="padding:20px 32px;border-top:1px solid #e8e8e6;font-size:12px;line-height:1.5;color:${MUTED};">
+${escapeHtml(lang === "en" ? ADDRESS_EN : ADDRESS_DE)}${footerHtml ? `<br>${footerHtml}` : ""}
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+function button(href: string, label: string) {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px auto 0;"><tr><td style="border-radius:8px;background:${TEAL};">
+<a href="${escapeHtml(href)}" style="display:inline-block;padding:14px 28px;font-family:${FONT};font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">${escapeHtml(label)}</a>
+</td></tr></table>`;
+}
+
+export type VoucherEmailInput = {
+  locale: string;
+  buyerName: string;
+  code: string;
+  /** Already formatted, e.g. "€ 50,00" */
+  amount: string;
+  recipientName?: string;
+  message?: string;
+  /** Printable success page */
+  link: string;
+  /** Content-ID of an attached QR PNG; omitted → no QR image */
+  qrCid?: string;
+  unsubscribeUrl?: string;
+};
+
+export function voucherEmail(input: VoucherEmailInput) {
+  const de = input.locale !== "en";
+  const name = input.buyerName.trim();
+  const subject = de ? `Dein Das House Gutschein (${input.amount})` : `Your Das House gift voucher (${input.amount})`;
+  const greeting = de ? `Hallo${name ? ` ${name}` : ""},` : `Hi${name ? ` ${name}` : ""},`;
+  const intro = de ? "danke für deinen Gutschein-Kauf! Hier sind die Details:" : "thank you for buying a gift voucher! Here are the details:";
+  const redeem = de
+    ? "Einfach beim Besuch im Das House (Gumpendorfer Straße 51, 1060 Wien) vorzeigen. Einmalig einlösbar."
+    : "Just show it when visiting Das House (Gumpendorfer Straße 51, 1060 Vienna). Valid for one-time use.";
+  const unsubscribeLabel = de ? "Newsletter abbestellen" : "Unsubscribe from the newsletter";
+
+  const text = joinText([
+    greeting,
+    "",
+    intro,
+    "",
+    `${de ? "Gutscheincode" : "Voucher code"}: ${input.code}`,
+    `${de ? "Wert" : "Value"}: ${input.amount}`,
+    input.recipientName ? `${de ? "Für" : "For"}: ${input.recipientName}` : "",
+    input.message ? `${de ? "Nachricht" : "Message"}: ${input.message}` : "",
+    "",
+    de ? `Zum Ausdrucken: ${input.link}` : `Printable version: ${input.link}`,
+    "",
+    redeem,
+    "",
+    "Das House",
+    "",
+    input.unsubscribeUrl ? `${unsubscribeLabel}: ${input.unsubscribeUrl}` : "",
+  ]);
+
+  const card = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;background:${CARD};border-radius:16px;">
+<tr><td align="center" style="padding:32px 24px;color:#ffffff;font-family:${FONT};">
+<div style="font-size:14px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:${AMBER};">Das House</div>
+<div style="margin-top:6px;font-size:18px;letter-spacing:0.05em;">${de ? "Geschenkgutschein" : "Gift voucher"}</div>
+<div style="margin-top:12px;font-size:40px;font-weight:700;color:#ffffff;">${escapeHtml(input.amount)}</div>
+${input.recipientName ? `<div style="margin-top:8px;font-size:16px;">${de ? "für" : "for"} ${escapeHtml(input.recipientName)}</div>` : ""}
+${input.message ? `<div style="margin-top:12px;font-size:15px;font-style:italic;opacity:0.85;">“${nl2br(input.message)}”</div>` : ""}
+<div style="margin-top:24px;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;opacity:0.8;">${de ? "Gutscheincode" : "Voucher code"}</div>
+<div style="display:inline-block;margin-top:6px;padding:10px 18px;background:#ffffff;border-radius:8px;font-family:'Courier New',monospace;font-size:24px;font-weight:700;letter-spacing:0.12em;color:${CARD};">${escapeHtml(input.code)}</div>
+${input.qrCid ? `<div style="margin-top:20px;"><img src="cid:${escapeHtml(input.qrCid)}" width="140" height="140" alt="${escapeHtml(input.code)}" style="display:block;margin:0 auto;border:8px solid #ffffff;border-radius:8px;background:#ffffff;"></div>` : ""}
+<div style="margin-top:20px;font-size:12px;line-height:1.5;opacity:0.75;">${escapeHtml(redeem)}</div>
+</td></tr></table>`;
+
+  const bodyHtml = `<p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
+<p style="margin:0;">${escapeHtml(intro)}</p>
+${card}
+${button(input.link, de ? "Gutschein ausdrucken" : "Print voucher")}
+<p style="margin:24px 0 0;">Das House</p>`;
+
+  const footerHtml = input.unsubscribeUrl
+    ? `<a href="${escapeHtml(input.unsubscribeUrl)}" style="color:${MUTED};">${escapeHtml(unsubscribeLabel)}</a>`
+    : "";
+
+  return {
+    subject,
+    text,
+    html: emailLayout({ lang: input.locale, preheader: `${input.code} · ${input.amount}`, bodyHtml, footerHtml }),
+  };
+}
+
+export type OrderEmailInput = {
+  locale: string;
+  name: string;
+  orderId: number;
+  /** label like "2 × T-Shirt", total already formatted */
+  lines: { label: string; total: string }[];
+  subtotal: string;
+  shipping: string;
+  total: string;
+  /** Multi-line shipping address */
+  address: string;
+};
+
+export function orderEmail(input: OrderEmailInput) {
+  const de = input.locale !== "en";
+  const name = input.name.trim();
+  const subject = de ? `Danke für deine Bestellung bei Das House (#${input.orderId})` : `Thanks for your Das House order (#${input.orderId})`;
+  const greeting = de ? `Hallo${name ? ` ${name}` : ""},` : `Hi${name ? ` ${name}` : ""},`;
+  const intro = de
+    ? "vielen Dank für deine Bestellung! Deine Artikel werden für dich gedruckt und in den nächsten Tagen verschickt."
+    : "thank you for your order! Your items are printed just for you and will ship within the next few days.";
+  const labels = de
+    ? { subtotal: "Zwischensumme", shipping: "Versand", total: "Gesamt", address: "Lieferadresse:", order: "Bestellung" }
+    : { subtotal: "Subtotal", shipping: "Shipping", total: "Total", address: "Shipping to:", order: "Order" };
+
+  const text = joinText([
+    greeting,
+    "",
+    intro,
+    "",
+    ...input.lines.map((l) => `${l.label} — ${l.total}`),
+    "",
+    `${labels.subtotal}: ${input.subtotal}`,
+    `${labels.shipping}: ${input.shipping}`,
+    `${labels.total}: ${input.total}`,
+    "",
+    labels.address,
+    input.address,
+    "",
+    "Das House",
+  ]);
+
+  const row = (label: string, value: string, strong = false) =>
+    `<tr><td style="padding:8px 0;border-bottom:1px solid #e8e8e6;${strong ? "font-weight:700;" : ""}">${escapeHtml(label)}</td>` +
+    `<td align="right" style="padding:8px 0;border-bottom:1px solid #e8e8e6;white-space:nowrap;${strong ? "font-weight:700;" : ""}">${escapeHtml(value)}</td></tr>`;
+
+  const bodyHtml = `<p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
+<p style="margin:0 0 24px;">${escapeHtml(intro)}</p>
+<div style="font-size:12px;letter-spacing:0.15em;text-transform:uppercase;color:${MUTED};">${labels.order} #${input.orderId}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px;font-size:15px;">
+${input.lines.map((l) => row(l.label, l.total)).join("\n")}
+${row(labels.subtotal, input.subtotal)}
+${row(labels.shipping, input.shipping)}
+${row(labels.total, input.total, true)}
+</table>
+<p style="margin:24px 0 4px;font-weight:700;">${escapeHtml(labels.address)}</p>
+<p style="margin:0;">${nl2br(input.address)}</p>
+<p style="margin:24px 0 0;">Das House</p>`;
+
+  return {
+    subject,
+    text,
+    html: emailLayout({ lang: input.locale, preheader: `${labels.order} #${input.orderId} · ${input.total}`, bodyHtml }),
+  };
+}

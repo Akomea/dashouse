@@ -4,12 +4,17 @@ import { fail, ok } from "@/lib/api";
 import { toPrintfulRecipient } from "@/lib/shop";
 import { cancelPendingOrder, markOrderPaid, sendOrderEmails, submitOrderToPrintful } from "@/lib/shop-store";
 import { getStripe } from "@/lib/stripe";
+import { cancelPendingVoucher, fulfillVoucherSession } from "@/lib/voucher-store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-async function fulfill(session: Stripe.Checkout.Session) {
+async function fulfill(session: Stripe.Checkout.Session, req: NextRequest) {
+  if (session.metadata?.voucher_id) {
+    await fulfillVoucherSession(session, process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || req.nextUrl.origin);
+    return;
+  }
   const orderId = Number(session.metadata?.order_id);
   if (!orderId) return;
   const customer = session.customer_details;
@@ -48,13 +53,15 @@ export async function POST(req: NextRequest) {
   try {
     switch (event.type) {
       case "checkout.session.completed":
-        if (event.data.object.payment_status !== "unpaid") await fulfill(event.data.object);
+        if (event.data.object.payment_status !== "unpaid") await fulfill(event.data.object, req);
         break;
       case "checkout.session.async_payment_succeeded":
-        await fulfill(event.data.object);
+        await fulfill(event.data.object, req);
         break;
       case "checkout.session.async_payment_failed":
       case "checkout.session.expired": {
+        const voucherId = Number(event.data.object.metadata?.voucher_id);
+        if (voucherId) await cancelPendingVoucher(voucherId);
         const orderId = Number(event.data.object.metadata?.order_id);
         if (orderId) await cancelPendingOrder(orderId, event.type);
         break;

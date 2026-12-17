@@ -3,13 +3,7 @@ import { NextRequest } from "next/server";
 import { fail, ok, toBool } from "@/lib/api";
 import { publicCacheTags, getCachedMenuItems } from "@/lib/cached-reads";
 import { dbQuery } from "@/lib/db";
-
-const defaultMenuItems = [
-  { id: 1, category_id: 1, name: "Classic Waffle", description: "Fluffy waffle with syrup", price: 8.5, category_name: "Breakfast & Waffles" },
-  { id: 2, category_id: 2, name: "Chicken Wings", description: "Crispy wings with sauce", price: 12, category_name: "Snacks & Meze" },
-  { id: 3, category_id: 3, name: "Fresh Coffee", description: "Aromatic coffee blend", price: 3.5, category_name: "Beverages" },
-  { id: 4, category_id: 4, name: "House Cocktail", description: "Signature cocktail", price: 9, category_name: "Cocktails & Spirits" }
-];
+import { defaultMenuItems } from "@/lib/home-data";
 
 export async function GET(req: NextRequest) {
   try {

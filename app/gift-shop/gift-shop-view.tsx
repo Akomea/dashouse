@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { isBuyable, type ShopItem } from "@/lib/shop";
@@ -32,6 +33,14 @@ export function GiftShopView({ items }: { items: ShopItem[] }) {
 
           <div className="shop-body">
             <div className="container">
+              <Link href="/gutschein" className="shop-voucher-card">
+                <div>
+                  <span className="shop-voucher-eyebrow">{t.voucher.promoEyebrow}</span>
+                  <h2>{t.voucher.promoHeading}</h2>
+                  <p>{t.voucher.promoBody}</p>
+                </div>
+                <span className="btn gift-add-btn">{t.voucher.promoCta}</span>
+              </Link>
               {items.length === 0 ? (
                 <p className="shop-empty">{t.giftShop.empty}</p>
               ) : (

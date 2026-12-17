@@ -208,6 +208,34 @@ CREATE TABLE IF NOT EXISTS feedback (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS gift_vouchers (
+    id BIGSERIAL PRIMARY KEY,
+    code VARCHAR(16) UNIQUE NOT NULL,
+    amount_cents INTEGER NOT NULL,
+    status VARCHAR(16) NOT NULL DEFAULT 'pending',
+    stripe_session_id VARCHAR(255) UNIQUE,
+    buyer_name VARCHAR(255) DEFAULT '',
+    buyer_email VARCHAR(255) DEFAULT '',
+    recipient_name VARCHAR(120) DEFAULT '',
+    message TEXT DEFAULT '',
+    locale VARCHAR(8) DEFAULT 'de',
+    redeemed_at TIMESTAMP WITH TIME ZONE,
+    redeemed_note TEXT DEFAULT '',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    expires_at TIMESTAMP WITH TIME ZONE
+);
+
+CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+    id BIGSERIAL PRIMARY KEY,
+    email VARCHAR(200) UNIQUE NOT NULL,
+    locale VARCHAR(8) DEFAULT 'de',
+    source VARCHAR(40) DEFAULT 'website',
+    consent_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    unsubscribed_at TIMESTAMP WITH TIME ZONE,
+    unsubscribe_token VARCHAR(64) UNIQUE NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
 INSERT INTO business_info (id, business_name, email, phone, address, description)
 VALUES (
     1,

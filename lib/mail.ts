@@ -8,6 +8,27 @@ export function getMailRecipients(fallback = "info@dashouse.at,kakomea@yahoo.com
     .filter(Boolean);
 }
 
+export type MailAttachment = { filename: string; content: Buffer; contentId?: string };
+
+export type MailOptions = {
+  subject: string;
+  text: string;
+  html?: string;
+  replyTo?: string;
+  to?: string | string[];
+  attachments?: MailAttachment[];
+  /** Resend only: prevents duplicate sends for the same key within 24h (e.g. webhook retries). */
+  idempotencyKey?: string;
+};
+
+function toRecipients(to: MailOptions["to"]) {
+  return to ? (Array.isArray(to) ? to : [to]).map((e) => e.trim()).filter(Boolean) : getMailRecipients();
+}
+
+function hasResend() {
+  return Boolean(process.env.RESEND_API_KEY?.trim());
+}
+
 function hasWeb3Forms() {
   return Boolean(process.env.WEB3FORMS_ACCESS_KEY?.trim());
 }
@@ -21,9 +42,9 @@ function hasSmtp() {
   );
 }
 
-/** True when Web3Forms (preferred) or SMTP is ready to send */
+/** True when Resend (preferred), Web3Forms or SMTP is ready to send */
 export function isMailConfigured() {
-  return hasWeb3Forms() || hasSmtp();
+  return hasResend() || hasWeb3Forms() || hasSmtp();
 }
 
 /** Kept for older imports — same as isMailConfigured */
@@ -31,17 +52,42 @@ export function isSmtpConfigured() {
   return isMailConfigured();
 }
 
-async function sendViaWeb3Forms(options: {
-  subject: string;
-  text: string;
-  html?: string;
-  replyTo?: string;
-  to?: string | string[];
-}) {
+async function sendViaResend(options: MailOptions) {
+  const to = toRecipients(options.to);
+  const headers: Record<string, string> = {
+    Authorization: `Bearer ${process.env.RESEND_API_KEY!.trim()}`,
+    "Content-Type": "application/json",
+  };
+  if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({
+      from: process.env.RESEND_FROM?.trim() || "Das House <onboarding@resend.dev>",
+      to,
+      subject: options.subject,
+      text: options.text,
+      html: options.html,
+      reply_to: options.replyTo || undefined,
+      attachments: options.attachments?.map((a) => ({
+        filename: a.filename,
+        content: a.content.toString("base64"),
+        content_id: a.contentId,
+      })),
+    }),
+  });
+
+  const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+  if (!res.ok) {
+    throw new Error(data.message || `Resend failed (${res.status})`);
+  }
+  return to;
+}
+
+async function sendViaWeb3Forms(options: MailOptions) {
   const accessKey = process.env.WEB3FORMS_ACCESS_KEY!.trim();
-  const recipients = options.to
-    ? (Array.isArray(options.to) ? options.to : [options.to]).map((e) => e.trim()).filter(Boolean)
-    : getMailRecipients();
+  const recipients = toRecipients(options.to);
   const [primary, ...cc] = recipients;
 
   const payload: Record<string, string> = {
@@ -86,13 +132,7 @@ async function sendViaWeb3Forms(options: {
   return recipients;
 }
 
-async function sendViaSmtp(options: {
-  subject: string;
-  text: string;
-  html?: string;
-  replyTo?: string;
-  to?: string | string[];
-}) {
+async function sendViaSmtp(options: MailOptions) {
   const user = process.env.SMTP_USER!.trim();
   const pass = process.env.SMTP_PASS!.replace(/\s+/g, "");
   const host = process.env.SMTP_HOST!.trim();
@@ -111,9 +151,7 @@ async function sendViaSmtp(options: {
   const from = `"Das House" <${user}>`;
   let text = options.text;
   let html = options.html;
-  const to = options.to
-    ? (Array.isArray(options.to) ? options.to : [options.to]).map((e) => e.trim()).filter(Boolean)
-    : getMailRecipients();
+  const to = toRecipients(options.to);
 
   const mail: {
     from: string;
@@ -122,11 +160,13 @@ async function sendViaSmtp(options: {
     text: string;
     html?: string;
     replyTo?: string;
+    attachments?: { filename: string; content: Buffer; cid?: string }[];
   } = {
     from,
     to,
     subject: options.subject,
     text,
+    attachments: options.attachments?.map((a) => ({ filename: a.filename, content: a.content, cid: a.contentId })),
   };
 
   if (options.replyTo) {
@@ -149,13 +189,10 @@ async function sendViaSmtp(options: {
   return mail.to;
 }
 
-export async function sendMail(options: {
-  subject: string;
-  text: string;
-  html?: string;
-  replyTo?: string;
-  to?: string | string[];
-}) {
+export async function sendMail(options: MailOptions) {
+  if (hasResend()) {
+    return sendViaResend(options);
+  }
   if (hasWeb3Forms()) {
     return sendViaWeb3Forms(options);
   }

@@ -803,3 +803,59 @@
   border-top: 1px solid #eee;
   padding-top: 10px;
 }
+
+/* Gift voucher promo */
+.shop-voucher-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 48px;
+  padding: 24px 28px;
+  border-radius: 14px;
+  background: radial-gradient(circle at 90% 10%, rgba(251, 175, 50, 0.3), transparent 50%), #101010;
+  color: #fff;
+  text-decoration: none;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.shop-voucher-card:hover,
+.shop-voucher-card:focus-visible {
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+}
+
+.shop-voucher-card > div {
+  flex: 1 1 320px;
+}
+
+.shop-voucher-eyebrow {
+  font-family: "Dancing Script", cursive;
+  font-size: 1.3rem;
+  color: var(--shop-amber, #fbaf32);
+}
+
+.shop-voucher-card h2 {
+  font-family: "Dosis", sans-serif;
+  font-weight: 700;
+  font-size: 1.6rem;
+  margin: 0 0 4px;
+  color: #fff;
+}
+
+.shop-voucher-card p {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.shop-voucher-card .gift-add-btn {
+  border: 1px solid #fff;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.shop-voucher-card .gift-add-btn:hover {
+  color: var(--shop-ink, #2c3e50);
+}

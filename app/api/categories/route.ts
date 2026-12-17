@@ -4,13 +4,7 @@ import { fail, ok, toBool } from "@/lib/api";
 import { publicCacheTags, getCachedCategories } from "@/lib/cached-reads";
 import { getCloudinary } from "@/lib/cloudinary";
 import { dbQuery } from "@/lib/db";
-
-const defaultCategories = [
-  { id: 1, name: "Breakfast & Waffles", description: null, image_url: "/demos/burger/images/others/burger.png", sort_order: 0 },
-  { id: 2, name: "Snacks & Meze", description: null, image_url: "/demos/burger/images/others/snacks.png", sort_order: 1 },
-  { id: 3, name: "Beverages", description: null, image_url: "/demos/burger/images/others/beverage.png", sort_order: 2 },
-  { id: 4, name: "Cocktails & Spirits", description: null, image_url: "/demos/burger/images/others/beverage-1.png", sort_order: 3 }
-];
+import { defaultCategories } from "@/lib/home-data";
 
 async function uploadImage(file: File) {
   const arrayBuffer = await file.arrayBuffer();

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NewsletterSignup } from "@/components/newsletter-signup";
 import { useT } from "@/lib/i18n/language-context";
 
 export function SiteFooter({ supportUrl = "" }: { supportUrl?: string }) {
@@ -18,12 +19,12 @@ export function SiteFooter({ supportUrl = "" }: { supportUrl?: string }) {
     >
       <div id="copyrights">
         <div className="container">
-          <div className="row col-mb-30">
-            <div className="col-md-6 text-center text-md-start">
-              {t.footer.copyright}
-              <br />
+          <div className="footer-top">
+            <div className="footer-newsletter">
+              <div className="font-secondary color h5 mb-3">{t.newsletter.footerHeading}</div>
+              <NewsletterSignup source="footer" compact />
             </div>
-            <div className="col-md-6 text-center text-md-end">
+            <div className="footer-social">
               <div className="d-flex justify-content-center justify-content-md-end">
                 {supportUrl && (
                   <Link
@@ -58,6 +59,13 @@ export function SiteFooter({ supportUrl = "" }: { supportUrl?: string }) {
                 </a>
               </div>
             </div>
+          </div>
+          <div className="footer-bottom">
+            <span>{t.footer.copyright}</span>
+            <nav className="footer-legal" aria-label={`${t.footer.imprint} / ${t.footer.privacy}`}>
+              <Link href="/impressum">{t.footer.imprint}</Link>
+              <Link href="/datenschutz">{t.footer.privacy}</Link>
+            </nav>
           </div>
         </div>
       </div>

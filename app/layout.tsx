@@ -26,7 +26,13 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "Das House",
     locale: "de_AT",
+    alternateLocale: ["en_GB"],
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
   },
 };
 

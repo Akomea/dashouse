@@ -6,6 +6,7 @@ export type Dictionary = {
     reservations: string;
     giftShop: string;
     adopt: string;
+    voucher: string;
     contact: string;
     langLabel: string;
   };
@@ -231,6 +232,12 @@ export type Dictionary = {
   };
   footer: {
     copyright: string;
+    imprint: string;
+    privacy: string;
+  };
+  legal: {
+    lastUpdated: string;
+    bindingNote: string;
   };
   feedback: {
     button: string;
@@ -251,6 +258,59 @@ export type Dictionary = {
     invalid: string;
     close: string;
   };
+  voucher: {
+    title: string;
+    subtitle: string;
+    amountLabel: string;
+    customAmount: string;
+    customHint: string;
+    recipientLabel: string;
+    recipientPlaceholder: string;
+    messageLabel: string;
+    messagePlaceholder: string;
+    newsletterOptIn: string;
+    buy: string;
+    redirecting: string;
+    errorGeneric: string;
+    errorAmount: string;
+    howHeading: string;
+    howSteps: string[];
+    terms: string;
+    taxNote: string;
+    successTitle: string;
+    successIntro: string;
+    pendingBody: string;
+    notFound: string;
+    cardTitle: string;
+    cardValue: string;
+    cardCode: string;
+    cardFor: string;
+    cardRedeem: string;
+    cardOneTime: string;
+    print: string;
+    emailNote: string;
+    redeemedNote: string;
+    cancelledNote: string;
+    backHome: string;
+    promoEyebrow: string;
+    promoHeading: string;
+    promoBody: string;
+    promoCta: string;
+  };
+  newsletter: {
+    eyebrow: string;
+    heading: string;
+    body: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    consent: string;
+    submit: string;
+    sending: string;
+    success: string;
+    error: string;
+    invalid: string;
+    footerHeading: string;
+  };
 };
 
 export const en: Dictionary = {
@@ -261,6 +321,7 @@ export const en: Dictionary = {
     reservations: "Reservations",
     giftShop: "Gift Shop",
     adopt: "Adoption",
+    voucher: "Gift voucher",
     contact: "Contact",
     langLabel: "Language",
   },
@@ -491,6 +552,12 @@ export const en: Dictionary = {
   },
   footer: {
     copyright: "Copyrights © 2026 All Rights Reserved by Dashouse Inc.",
+    imprint: "Legal notice",
+    privacy: "Privacy policy",
+  },
+  legal: {
+    lastUpdated: "Last updated",
+    bindingNote: "This English version is provided for convenience. In case of any discrepancy, the German version is legally binding.",
   },
   feedback: {
     button: "Suggestions & feedback",
@@ -510,5 +577,63 @@ export const en: Dictionary = {
     error: "Something went wrong. Please try again later.",
     invalid: "Please enter a message (at least 3 characters) and a valid email.",
     close: "Close",
+  },
+  voucher: {
+    title: "Gift vouchers",
+    subtitle: "Give coffee, cocktails and cat cuddles, delivered instantly.",
+    amountLabel: "Choose an amount",
+    customAmount: "Other amount",
+    customHint: "€{min}–€{max}",
+    recipientLabel: "For (optional)",
+    recipientPlaceholder: "Recipient's name",
+    messageLabel: "Personal message (optional)",
+    messagePlaceholder: "Merry Christmas! Enjoy a cosy afternoon with the cats…",
+    newsletterOptIn: "Keep me updated about events and specials at Das House (unsubscribe anytime).",
+    buy: "Buy voucher – {amount}",
+    redirecting: "Redirecting to secure checkout…",
+    errorGeneric: "Checkout is unavailable right now. Please try again later.",
+    errorAmount: "Please choose an amount between €{min} and €{max}.",
+    howHeading: "How it works",
+    howSteps: [
+      "Choose an amount and add a personal message.",
+      "Pay securely by card, Apple Pay or Google Pay.",
+      "Your voucher appears right away – print it or forward it.",
+      "Show the code at Das House – valid for food, drinks and your cat café visit.",
+    ],
+    terms: "Valid for one-time use at Das House, Gumpendorfer Straße 51, 1060 Vienna. Cannot be exchanged for cash.",
+    taxNote: "Payments are processed securely by Stripe.",
+    successTitle: "Your gift voucher",
+    successIntro: "Thank you for supporting Das House! Here is your voucher.",
+    pendingBody: "We're confirming your payment… this only takes a moment.",
+    notFound: "We couldn't find this voucher. If you were charged, please contact us.",
+    cardTitle: "Gift Voucher",
+    cardValue: "Value",
+    cardCode: "Voucher code",
+    cardFor: "For",
+    cardRedeem: "Redeem at Das House · Gumpendorfer Straße 51 · 1060 Vienna",
+    cardOneTime: "Valid for one-time use. Not exchangeable for cash.",
+    print: "Print voucher",
+    emailNote: "We've also emailed the voucher to you (please check your spam folder). Bookmark this page to open it again.",
+    redeemedNote: "This voucher has already been redeemed.",
+    cancelledNote: "This voucher has been cancelled.",
+    backHome: "Back to Das House",
+    promoEyebrow: "The perfect gift",
+    promoHeading: "Gift a visit to Das House",
+    promoBody: "Coffee, cocktails and velvet-pawed company. Our digital vouchers arrive instantly and every purchase helps our rescue cats.",
+    promoCta: "Buy a gift voucher",
+  },
+  newsletter: {
+    eyebrow: "Stay in touch",
+    heading: "News from Das House",
+    body: "Events, new menu items, cats looking for a home and the occasional special offer – straight to your inbox. No spam, promise.",
+    emailLabel: "Email address",
+    emailPlaceholder: "you@example.com",
+    consent: "I agree to receive the Das House newsletter. I can unsubscribe at any time.",
+    submit: "Subscribe",
+    sending: "Subscribing…",
+    success: "Thank you! You're on the list.",
+    error: "Something went wrong. Please try again later.",
+    invalid: "Please enter a valid email and tick the consent box.",
+    footerHeading: "Newsletter",
   },
 };

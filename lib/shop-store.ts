@@ -1,4 +1,5 @@
 import { dbQuery } from "@/lib/db";
+import { orderEmail } from "@/lib/email-templates";
 import { isMailConfigured, sendMail } from "@/lib/mail";
 import { createOrder, getShippingRates, getSyncProduct, listSyncProducts, type PrintfulSyncVariant } from "@/lib/printful";
 import {
@@ -309,33 +310,28 @@ export async function sendOrderEmails(order: ShopOrder) {
         address,
       ].join("\n"),
       replyTo: order.email || undefined,
+      idempotencyKey: `order-${order.id}-owner-${order.status}`,
     });
   } catch (error) {
     console.error("shop owner email:", error);
   }
 
   if (!order.email) return;
-  const de = order.locale !== "en";
+  const locale = order.locale;
   try {
     await sendMail({
       to: order.email,
-      subject: de ? `Danke für deine Bestellung bei Das House (#${order.id})` : `Thanks for your Das House order (#${order.id})`,
-      text: [
-        de ? `Hallo ${order.name},` : `Hi ${order.name},`,
-        "",
-        de
-          ? "vielen Dank für deine Bestellung! Deine Artikel werden für dich gedruckt und in den nächsten Tagen verschickt."
-          : "thank you for your order! Your items are printed just for you and will ship within the next few days.",
-        "",
-        ...orderLines(order, order.locale),
-        "",
-        ...totals(order.locale),
-        "",
-        de ? "Lieferadresse:" : "Shipping to:",
+      ...orderEmail({
+        locale,
+        name: order.name,
+        orderId: order.id,
+        lines: order.items.map((l) => ({ label: `${l.quantity} × ${l.name}`, total: formatEuro(l.unitCents * l.quantity, locale) })),
+        subtotal: formatEuro(order.subtotal_cents, locale),
+        shipping: formatEuro(order.shipping_cents, locale),
+        total: formatEuro(order.total_cents, locale),
         address,
-        "",
-        "Das House",
-      ].join("\n"),
+      }),
+      idempotencyKey: `order-${order.id}-customer`,
     });
   } catch (error) {
     console.error("shop customer email:", error);

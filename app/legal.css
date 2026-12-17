@@ -1,0 +1,99 @@
+.legal-page {
+  --legal-header-offset: 81px;
+  color: #2c3e50;
+}
+
+@media (min-width: 992px) {
+  .legal-page {
+    --legal-header-offset: 0px;
+  }
+}
+
+.legal-page #content,
+.legal-page .content-wrap {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+.legal-header {
+  background: #39706a;
+  padding: calc(var(--legal-header-offset) + 36px) 0 40px;
+  text-align: center;
+}
+
+.legal-header h1 {
+  font-family: "Dancing Script", cursive;
+  font-size: clamp(2.2rem, 5vw, 3.2rem);
+  margin: 0;
+  color: white !important;
+}
+
+.legal-body {
+  max-width: 820px;
+  padding-top: 48px;
+  padding-bottom: 72px;
+  line-height: 1.7;
+}
+
+.legal-body h2 {
+  font-size: 1.25rem;
+  margin: 2rem 0 0.75rem;
+  color: #2c3e50;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.legal-body p,
+.legal-body li {
+  font-size: 0.98rem;
+}
+
+.legal-body ul {
+  padding-left: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.legal-body a {
+  color: #39706a;
+  text-decoration: underline;
+  word-break: break-word;
+}
+
+.legal-note {
+  background: #f3f3f1;
+  border-left: 3px solid #fbaf32;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem !important;
+}
+
+.legal-rows {
+  margin: 0 0 1rem;
+}
+
+.legal-rows > div {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: 0.25rem 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #e8e8e6;
+}
+
+.legal-rows dt {
+  font-weight: 600;
+}
+
+.legal-rows dd {
+  margin: 0;
+}
+
+@media (max-width: 575.98px) {
+  .legal-rows > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+.legal-updated {
+  margin-top: 2.5rem;
+  font-size: 0.85rem !important;
+  color: #6b7280;
+}
