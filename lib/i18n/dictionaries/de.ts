@@ -269,8 +269,6 @@ export const de: Dictionary = {
     title: "Gutscheine",
     subtitle: "Verschenke Kaffee, Cocktails und Katzenkuscheln, sofort erhältlich.",
     amountLabel: "Betrag wählen",
-    customAmount: "Anderer Betrag",
-    customHint: "€{min}–€{max}",
     recipientLabel: "Für (optional)",
     recipientPlaceholder: "Name der beschenkten Person",
     messageLabel: "Persönliche Nachricht (optional)",
@@ -279,7 +277,6 @@ export const de: Dictionary = {
     buy: "Gutschein kaufen – {amount}",
     redirecting: "Weiterleitung zur sicheren Zahlung…",
     errorGeneric: "Die Zahlung ist gerade nicht verfügbar. Bitte versuche es später erneut.",
-    errorAmount: "Bitte wähle einen Betrag zwischen €{min} und €{max}.",
     howHeading: "So funktioniert's",
     howSteps: [
       "Betrag wählen und eine persönliche Nachricht hinzufügen.",

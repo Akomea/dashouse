@@ -262,8 +262,6 @@ export type Dictionary = {
     title: string;
     subtitle: string;
     amountLabel: string;
-    customAmount: string;
-    customHint: string;
     recipientLabel: string;
     recipientPlaceholder: string;
     messageLabel: string;
@@ -272,7 +270,6 @@ export type Dictionary = {
     buy: string;
     redirecting: string;
     errorGeneric: string;
-    errorAmount: string;
     howHeading: string;
     howSteps: string[];
     terms: string;
@@ -582,8 +579,6 @@ export const en: Dictionary = {
     title: "Gift vouchers",
     subtitle: "Give coffee, cocktails and cat cuddles, delivered instantly.",
     amountLabel: "Choose an amount",
-    customAmount: "Other amount",
-    customHint: "€{min}–€{max}",
     recipientLabel: "For (optional)",
     recipientPlaceholder: "Recipient's name",
     messageLabel: "Personal message (optional)",
@@ -592,7 +587,6 @@ export const en: Dictionary = {
     buy: "Buy voucher – {amount}",
     redirecting: "Redirecting to secure checkout…",
     errorGeneric: "Checkout is unavailable right now. Please try again later.",
-    errorAmount: "Please choose an amount between €{min} and €{max}.",
     howHeading: "How it works",
     howSteps: [
       "Choose an amount and add a personal message.",

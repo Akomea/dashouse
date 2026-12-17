@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { VOUCHER_MAX_EUR, VOUCHER_MIN_EUR, VOUCHER_PRESETS_EUR, formatVoucherAmount } from "@/lib/vouchers";
+import { VOUCHER_PRESETS_EUR, formatVoucherAmount } from "@/lib/vouchers";
 
 const fill = (text: string, values: Record<string, string | number>) =>
   Object.entries(values).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), text);
@@ -10,24 +10,15 @@ const fill = (text: string, values: Record<string, string | number>) =>
 export function VoucherForm() {
   const { locale, t } = useLanguage();
   const v = t.voucher;
-  const [preset, setPreset] = useState<number | "custom">(50);
-  const [custom, setCustom] = useState("");
+  const [amount, setAmount] = useState<number>(50);
   const [recipientName, setRecipientName] = useState("");
   const [message, setMessage] = useState("");
   const [newsletter, setNewsletter] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  const amount = preset === "custom" ? Math.round(Number(custom)) : preset;
-  const valid = Number.isFinite(amount) && amount >= VOUCHER_MIN_EUR && amount <= VOUCHER_MAX_EUR;
-  const range = { min: VOUCHER_MIN_EUR, max: VOUCHER_MAX_EUR };
-
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!valid) {
-      setError(fill(v.errorAmount, range));
-      return;
-    }
     setSubmitting(true);
     setError("");
     try {
@@ -68,40 +59,14 @@ export function VoucherForm() {
                           <button
                             key={value}
                             type="button"
-                            className={`voucher-amount${preset === value ? " is-active" : ""}`}
-                            aria-pressed={preset === value}
-                            onClick={() => setPreset(value)}
+                            className={`voucher-amount${amount === value ? " is-active" : ""}`}
+                            aria-pressed={amount === value}
+                            onClick={() => setAmount(value)}
                           >
                             €{value}
                           </button>
                         ))}
-                        <button
-                          type="button"
-                          className={`voucher-amount${preset === "custom" ? " is-active" : ""}`}
-                          aria-pressed={preset === "custom"}
-                          onClick={() => setPreset("custom")}
-                        >
-                          {v.customAmount}
-                        </button>
                       </div>
-                      {preset === "custom" && (
-                        <div className="input-group mt-3" style={{ maxWidth: 220 }}>
-                          <span className="input-group-text">€</span>
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            className="form-control"
-                            min={VOUCHER_MIN_EUR}
-                            max={VOUCHER_MAX_EUR}
-                            step={1}
-                            value={custom}
-                            onChange={(e) => setCustom(e.target.value)}
-                            placeholder={fill(v.customHint, range)}
-                            aria-label={v.customAmount}
-                            autoFocus
-                          />
-                        </div>
-                      )}
                     </fieldset>
 
                     <div className="mb-3">
@@ -143,8 +108,8 @@ export function VoucherForm() {
 
                     {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-                    <button type="submit" className="btn gift-add-btn voucher-buy" disabled={submitting || !valid}>
-                      {submitting ? v.redirecting : fill(v.buy, { amount: valid ? formatVoucherAmount(amount * 100, locale) : "—" })}
+                    <button type="submit" className="btn gift-add-btn voucher-buy" disabled={submitting}>
+                      {submitting ? v.redirecting : fill(v.buy, { amount: formatVoucherAmount(amount * 100, locale) })}
                     </button>
                     <p className="small text-muted mt-2 mb-0">{v.taxNote}</p>
                   </form>
@@ -154,7 +119,7 @@ export function VoucherForm() {
                   <div className="voucher-preview" aria-hidden="true">
                     <div className="voucher-preview-brand">Das House</div>
                     <div className="voucher-preview-title">{v.cardTitle}</div>
-                    <div className="voucher-preview-amount">{valid ? formatVoucherAmount(amount * 100, locale) : "€ —"}</div>
+                    <div className="voucher-preview-amount">{formatVoucherAmount(amount * 100, locale)}</div>
                     {recipientName && <div className="voucher-preview-for">{v.cardFor} {recipientName}</div>}
                     {message && <p className="voucher-preview-message">“{message}”</p>}
                   </div>
