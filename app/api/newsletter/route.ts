@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api";
 import { requireAdmin } from "@/lib/admin-guard";
+import { newsletterWelcomeEmail } from "@/lib/email-templates";
+import { isMailConfigured, sendMail } from "@/lib/mail";
 import { newsletterSchema, subscribersToCsv } from "@/lib/newsletter";
 import { listSubscribers, subscribe } from "@/lib/newsletter-store";
 
@@ -12,7 +14,17 @@ export async function POST(req: NextRequest) {
   const data = parsed.data;
   if (data.website) return ok({ message: "Subscribed" });
   try {
-    await subscribe(data.email, data.locale, data.source);
+    const token = await subscribe(data.email, data.locale, data.source);
+    if (token && isMailConfigured()) {
+      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || req.nextUrl.origin;
+      await sendMail({
+        to: data.email,
+        ...newsletterWelcomeEmail({
+          locale: data.locale,
+          unsubscribeUrl: `${siteUrl}/api/newsletter/unsubscribe?token=${encodeURIComponent(token)}`,
+        }),
+      }).catch((error) => console.error("newsletter welcome email:", error));
+    }
     return ok({ message: "Subscribed" });
   } catch (error) {
     console.error("newsletter subscribe:", error);

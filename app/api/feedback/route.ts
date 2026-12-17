@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api";
 import { requireAdmin } from "@/lib/admin-guard";
 import { dbQuery } from "@/lib/db";
+import { messageReceivedEmail } from "@/lib/email-templates";
 import { ensureFeedbackTable, feedbackSchema, saveFeedback } from "@/lib/feedback-store";
 import { FEEDBACK_STATUSES } from "@/lib/feedback-types";
 import { isMailConfigured, sendMail } from "@/lib/mail";
@@ -48,6 +49,14 @@ export async function POST(req: NextRequest) {
         emailed = true;
       } catch (error) {
         console.error("feedback email:", error);
+      }
+
+      if (data.email) {
+        await sendMail({
+          to: data.email,
+          ...messageReceivedEmail({ locale: data.locale, name: data.name, kind: "feedback", message: data.message }),
+          idempotencyKey: saved?.id ? `feedback-${saved.id}-ack` : undefined,
+        }).catch((error) => console.error("feedback ack email:", error));
       }
     }
 

@@ -1,6 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { escapeHtml, orderEmail, voucherEmail } from "./email-templates.ts";
+import {
+  adoptionConfirmationEmail,
+  escapeHtml,
+  messageReceivedEmail,
+  newsletterWelcomeEmail,
+  orderEmail,
+  orderShippedEmail,
+  voucherEmail,
+  voucherRedeemedEmail,
+} from "./email-templates.ts";
 
 const base = {
   locale: "de",
@@ -67,4 +76,45 @@ test("order email renders lines, totals and escaped address", () => {
   assert.ok(html.includes("€45.00"));
   assert.ok(html.includes("Main St 1<br>1060 Vienna"));
   assert.ok(text.includes("Total: €45.00"));
+});
+
+test("adoption confirmation follows locale and escapes the name", () => {
+  const de = adoptionConfirmationEmail({ locale: "de", name: "Eva <i>" });
+  assert.equal(de.subject, "Wir haben deinen Katzen-Adoptionsantrag erhalten — Das House");
+  assert.ok(de.html.includes("Hallo Eva &lt;i&gt;,"));
+  assert.ok(de.text.startsWith("Hallo Eva <i>,"));
+  assert.equal(adoptionConfirmationEmail({ locale: "en", name: "Eva" }).subject, "We received your cat adoption application — Das House");
+});
+
+test("newsletter welcome includes the unsubscribe link in html and text", () => {
+  const url = "https://dashouse.at/api/newsletter/unsubscribe?token=abc&x=1";
+  const { subject, html, text } = newsletterWelcomeEmail({ locale: "en", unsubscribeUrl: url });
+  assert.equal(subject, "Welcome to the Das House newsletter");
+  assert.ok(html.includes(escapeHtml(url)));
+  assert.ok(text.includes(url));
+});
+
+test("message received email quotes the escaped message and varies by kind", () => {
+  const contact = messageReceivedEmail({ locale: "de", name: "Jo", kind: "contact", message: "Hi <b>\nZeile 2" });
+  assert.equal(contact.subject, "Wir haben deine Nachricht erhalten — Das House");
+  assert.ok(contact.html.includes("Hi &lt;b&gt;<br>Zeile 2"));
+  assert.ok(contact.text.includes("Zeile 2"));
+  assert.equal(messageReceivedEmail({ locale: "en", kind: "feedback", message: "x" }).subject, "Thanks for your feedback — Das House");
+});
+
+test("shipped email shows tracking button only when a url is given", () => {
+  const base = { locale: "en", name: "Jo", orderId: 7, carrier: "DHL", trackingNumber: "123" };
+  const without = orderShippedEmail(base);
+  assert.equal(without.subject, "Your Das House order is on its way (#7)");
+  assert.ok(without.html.includes("123"));
+  assert.ok(!without.html.includes("Track your package"));
+  const withUrl = orderShippedEmail({ ...base, trackingUrl: "https://track.example/123?a=1&b=2" });
+  assert.ok(withUrl.html.includes("https://track.example/123?a=1&amp;b=2"));
+  assert.ok(withUrl.text.includes("Track your package: https://track.example/123?a=1&b=2"));
+});
+
+test("voucher redeemed email mentions code and amount", () => {
+  const { subject, text } = voucherRedeemedEmail({ locale: "de", buyerName: "Anna", code: "DH-ABCD-EFGH", amount: "€ 50,00", recipientName: "Max" });
+  assert.equal(subject, "Dein Das House Gutschein wurde eingelöst (DH-ABCD-EFGH)");
+  assert.ok(text.includes("€ 50,00 für Max"));
 });

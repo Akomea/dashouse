@@ -103,3 +103,9 @@ export async function createOrder(order: PrintfulOrderInput, confirm: boolean) {
   });
   return result;
 }
+
+/** Printful keeps a single webhook URL per store; this replaces any existing configuration. */
+export async function setWebhook(url: string, types: string[]) {
+  const { result } = await printful<{ url: string; types: string[] }>("/webhooks", { method: "POST", body: { url, types } });
+  return result;
+}

@@ -15,6 +15,8 @@ type Order = {
   printful_order_id: number | null;
   stripe_session_id: string | null;
   error: string | null;
+  tracking_number: string | null;
+  tracking_url: string | null;
   created_at: string;
 };
 
@@ -32,6 +34,7 @@ export default function AdminOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState<{ type: "success" | "danger"; message: string } | null>(null);
   const [retrying, setRetrying] = useState<number | null>(null);
+  const [connecting, setConnecting] = useState(false);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/shop-orders");
@@ -63,10 +66,25 @@ export default function AdminOrdersPage() {
     load().catch(() => {});
   }
 
+  async function connectShipping() {
+    setConnecting(true);
+    const res = await fetch("/api/admin/printful/webhook", { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    setAlert(
+      data.success
+        ? { type: "success", message: "Shipping notifications connected — customers get an email with tracking when Printful ships." }
+        : { type: "danger", message: data.error ?? "Could not connect shipping notifications" }
+    );
+    setConnecting(false);
+  }
+
   return (
     <>
       <div className="admin-page-header">
         <h2>Shop Orders</h2>
+        <button type="button" className="admin-btn admin-btn-secondary" disabled={connecting} onClick={connectShipping}>
+          {connecting ? "Connecting…" : "Connect shipping emails"}
+        </button>
       </div>
 
       {alert && <div className={`admin-alert admin-alert-${alert.type}`}>{alert.message}</div>}
@@ -126,6 +144,17 @@ export default function AdminOrdersPage() {
                   </td>
                   <td style={{ padding: 8 }}>
                     {o.printful_order_id ?? "—"}
+                    {(o.tracking_number || o.tracking_url) && (
+                      <div style={{ fontSize: "0.8rem", marginTop: 4 }}>
+                        {o.tracking_url ? (
+                          <a href={o.tracking_url} target="_blank" rel="noreferrer">
+                            {o.tracking_number || "Tracking"}
+                          </a>
+                        ) : (
+                          o.tracking_number
+                        )}
+                      </div>
+                    )}
                   </td>
                   <td style={{ padding: 8 }}>
                     {(o.status === "failed" || o.status === "paid") && (

@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, ok } from "@/lib/api";
 import { requireAdmin } from "@/lib/admin-guard";
-import { cancelVoucher, listVouchers, redeemVoucher } from "@/lib/voucher-store";
+import { cancelVoucher, listVouchers, redeemVoucher, sendVoucherRedeemedEmail } from "@/lib/voucher-store";
 import { normalizeVoucherCode } from "@/lib/vouchers";
 
 export const dynamic = "force-dynamic";
@@ -32,6 +32,7 @@ export async function PATCH(req: NextRequest) {
   try {
     const voucher = action === "redeem" ? await redeemVoucher(id, note) : await cancelVoucher(id, note);
     if (!voucher) return fail("This voucher is not active (already redeemed or cancelled).", 409, { code: "NOT_ACTIVE" });
+    if (action === "redeem") await sendVoucherRedeemedEmail(voucher);
     return ok({ data: voucher });
   } catch (error) {
     return fail(`Failed to update voucher: ${(error as Error).message}`, 500);

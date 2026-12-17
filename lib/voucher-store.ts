@@ -1,7 +1,7 @@
 import QRCode from "qrcode";
 import type Stripe from "stripe";
 import { dbQuery } from "@/lib/db";
-import { voucherEmail } from "@/lib/email-templates";
+import { voucherEmail, voucherRedeemedEmail } from "@/lib/email-templates";
 import { isMailConfigured, sendMail } from "@/lib/mail";
 import { subscribe } from "@/lib/newsletter-store";
 import { formatVoucherAmount, generateVoucherCode, type Voucher, type VoucherCheckoutInput } from "@/lib/vouchers";
@@ -148,6 +148,25 @@ export async function sendVoucherEmails(voucher: Voucher, siteUrl: string, opts:
     });
   } catch (error) {
     console.error("voucher buyer email:", error);
+  }
+}
+
+export async function sendVoucherRedeemedEmail(voucher: Voucher) {
+  if (!isMailConfigured() || !voucher.buyer_email) return;
+  try {
+    await sendMail({
+      to: voucher.buyer_email,
+      ...voucherRedeemedEmail({
+        locale: voucher.locale,
+        buyerName: voucher.buyer_name,
+        code: voucher.code,
+        amount: formatVoucherAmount(voucher.amount_cents, voucher.locale),
+        recipientName: voucher.recipient_name,
+      }),
+      idempotencyKey: `voucher-${voucher.id}-redeemed`,
+    });
+  } catch (error) {
+    console.error("voucher redeemed email:", error);
   }
 }
 

@@ -1,5 +1,5 @@
 import { dbQuery } from "@/lib/db";
-import { orderEmail } from "@/lib/email-templates";
+import { orderEmail, orderShippedEmail } from "@/lib/email-templates";
 import { isMailConfigured, sendMail } from "@/lib/mail";
 import { createOrder, getShippingRates, getSyncProduct, listSyncProducts, type PrintfulSyncVariant } from "@/lib/printful";
 import {
@@ -33,9 +33,14 @@ export type ShopOrder = {
   printful_order_id: number | null;
   error: string | null;
   locale: string;
+  tracking_number: string | null;
+  tracking_url: string | null;
+  shipped_at: string | null;
   created_at: string;
   updated_at: string;
 };
+
+export type ShipmentInfo = { id: string; carrier: string; trackingNumber: string; trackingUrl: string };
 
 let ensured: Promise<void> | null = null;
 
@@ -82,6 +87,9 @@ export function ensureShopTables() {
         created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
         updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
       )`;
+    await dbQuery`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS tracking_number TEXT`;
+    await dbQuery`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS tracking_url TEXT`;
+    await dbQuery`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS shipped_at TIMESTAMP WITH TIME ZONE`;
   })().catch((error) => {
     ensured = null;
     throw error;
@@ -266,6 +274,41 @@ export async function submitOrderToPrintful(order: ShopOrder) {
       UPDATE shop_orders SET status = 'failed', error = ${message}, updated_at = NOW()
       WHERE id = ${order.id} RETURNING *`) as ShopOrder[];
     return updated;
+  }
+}
+
+/** Records a Printful shipment (latest package wins for the tracking columns). */
+export async function markOrderShipped(id: number, shipment: ShipmentInfo) {
+  await ensureShopTables();
+  const [order] = (await dbQuery`
+    UPDATE shop_orders SET
+      status = 'shipped',
+      tracking_number = ${shipment.trackingNumber || null},
+      tracking_url = ${shipment.trackingUrl || null},
+      shipped_at = COALESCE(shipped_at, NOW()),
+      updated_at = NOW()
+    WHERE id = ${id} AND status IN ('paid', 'submitted', 'failed', 'shipped')
+    RETURNING *`) as ShopOrder[];
+  return order ?? null;
+}
+
+export async function sendShippedEmail(order: ShopOrder, shipment: ShipmentInfo) {
+  if (!isMailConfigured() || !order.email) return;
+  try {
+    await sendMail({
+      to: order.email,
+      ...orderShippedEmail({
+        locale: order.locale,
+        name: order.name,
+        orderId: order.id,
+        carrier: shipment.carrier,
+        trackingNumber: shipment.trackingNumber,
+        trackingUrl: shipment.trackingUrl,
+      }),
+      idempotencyKey: `order-${order.id}-shipped-${shipment.id}`,
+    });
+  } catch (error) {
+    console.error("shop shipped email:", error);
   }
 }
 

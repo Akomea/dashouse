@@ -199,3 +199,164 @@ ${row(labels.total, input.total, true)}
     html: emailLayout({ lang: input.locale, preheader: `${labels.order} #${input.orderId} · ${input.total}`, bodyHtml }),
   };
 }
+
+const greet = (de: boolean, name = "") => {
+  const n = name.trim();
+  return de ? `Hallo${n ? ` ${n}` : ""},` : `Hi${n ? ` ${n}` : ""},`;
+};
+
+/** Greeting + paragraphs + optional extra block, signed "Das House". */
+function simpleEmail(input: {
+  locale: string;
+  subject: string;
+  greeting: string;
+  paragraphs: string[];
+  extra?: { html: string; text: string[] };
+  footer?: { label: string; url: string };
+}) {
+  const de = input.locale !== "en";
+  const text = joinText([
+    input.greeting,
+    "",
+    ...input.paragraphs.flatMap((p) => [p, ""]),
+    ...(input.extra ? [...input.extra.text, ""] : []),
+    de ? "Liebe Grüße," : "Warm regards,",
+    "Das House",
+    "",
+    input.footer ? `${input.footer.label}: ${input.footer.url}` : "",
+  ]);
+  const bodyHtml = `<p style="margin:0 0 12px;">${escapeHtml(input.greeting)}</p>
+${input.paragraphs.map((p) => `<p style="margin:0 0 12px;">${escapeHtml(p)}</p>`).join("\n")}
+${input.extra?.html ?? ""}
+<p style="margin:24px 0 0;">${de ? "Liebe Grüße," : "Warm regards,"}<br>Das House</p>`;
+  const footerHtml = input.footer
+    ? `<a href="${escapeHtml(input.footer.url)}" style="color:${MUTED};">${escapeHtml(input.footer.label)}</a>`
+    : "";
+  return {
+    subject: input.subject,
+    text,
+    html: emailLayout({ lang: input.locale, preheader: input.paragraphs[0] ?? input.subject, bodyHtml, footerHtml }),
+  };
+}
+
+const contactLine = (de: boolean) =>
+  de ? "Bei Fragen erreichst du uns unter info@dashouse.at." : "If you have any questions, write to info@dashouse.at.";
+
+export function adoptionConfirmationEmail(input: { locale: string; name: string }) {
+  const de = input.locale !== "en";
+  return simpleEmail({
+    locale: input.locale,
+    subject: de
+      ? "Wir haben deinen Katzen-Adoptionsantrag erhalten — Das House"
+      : "We received your cat adoption application — Das House",
+    greeting: greet(de, input.name),
+    paragraphs: de
+      ? [
+          "danke für dein Interesse, eine Katze vom Das House zu adoptieren.",
+          "Wir haben deinen Antrag erhalten und prüfen ihn sorgfältig. Unser Team meldet sich so bald wie möglich bei dir.",
+          contactLine(de),
+        ]
+      : [
+          "Thank you for your interest in adopting a cat from Das House.",
+          "We have received your application and will review it carefully. Our team will get back to you as soon as possible.",
+          contactLine(de),
+        ],
+  });
+}
+
+export function newsletterWelcomeEmail(input: { locale: string; unsubscribeUrl: string }) {
+  const de = input.locale !== "en";
+  const label = de ? "Newsletter abbestellen" : "Unsubscribe from the newsletter";
+  return simpleEmail({
+    locale: input.locale,
+    subject: de ? "Willkommen beim Das House Newsletter" : "Welcome to the Das House newsletter",
+    greeting: greet(de),
+    paragraphs: de
+      ? [
+          "danke für deine Anmeldung zum Das House Newsletter!",
+          "Ab jetzt erfährst du als Erste:r von Events, neuen Katzen, saisonalen Specials und Neuigkeiten aus dem Café.",
+          "Falls du dich nicht angemeldet hast, kannst du dich jederzeit mit dem Link unten abmelden.",
+        ]
+      : [
+          "thanks for signing up for the Das House newsletter!",
+          "You'll be the first to hear about events, new cats, seasonal specials and news from the café.",
+          "If you didn't sign up, you can unsubscribe at any time using the link below.",
+        ],
+    footer: { label, url: input.unsubscribeUrl },
+  });
+}
+
+export function messageReceivedEmail(input: { locale: string; name?: string; kind: "contact" | "feedback"; message: string }) {
+  const de = input.locale !== "en";
+  const feedback = input.kind === "feedback";
+  const quoteLabel = de ? "Deine Nachricht:" : "Your message:";
+  return simpleEmail({
+    locale: input.locale,
+    subject: feedback
+      ? de ? "Danke für dein Feedback — Das House" : "Thanks for your feedback — Das House"
+      : de ? "Wir haben deine Nachricht erhalten — Das House" : "We received your message — Das House",
+    greeting: greet(de, input.name),
+    paragraphs: feedback
+      ? de
+        ? ["danke für dein Feedback! Wir lesen jede Nachricht und melden uns, falls wir Rückfragen haben."]
+        : ["thank you for your feedback! We read every message and will get back to you if we have any questions."]
+      : de
+        ? ["danke für deine Nachricht! Wir haben sie erhalten und melden uns so bald wie möglich bei dir."]
+        : ["thank you for your message! We've received it and will get back to you as soon as possible."],
+    extra: {
+      text: [quoteLabel, input.message],
+      html: `<p style="margin:12px 0 4px;font-weight:700;">${escapeHtml(quoteLabel)}</p>
+<blockquote style="margin:0;padding:12px 16px;border-left:3px solid ${AMBER};background:#faf8f3;color:${INK};">${nl2br(input.message)}</blockquote>`,
+    },
+  });
+}
+
+export function orderShippedEmail(input: {
+  locale: string;
+  name: string;
+  orderId: number;
+  carrier?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+}) {
+  const de = input.locale !== "en";
+  const rows = [
+    input.carrier ? [de ? "Versanddienst" : "Carrier", input.carrier] : null,
+    input.trackingNumber ? [de ? "Sendungsnummer" : "Tracking number", input.trackingNumber] : null,
+  ].filter((r): r is string[] => Boolean(r));
+  const trackLabel = de ? "Sendung verfolgen" : "Track your package";
+  return simpleEmail({
+    locale: input.locale,
+    subject: de
+      ? `Deine Das House Bestellung ist unterwegs (#${input.orderId})`
+      : `Your Das House order is on its way (#${input.orderId})`,
+    greeting: greet(de, input.name),
+    paragraphs: de
+      ? [`gute Nachrichten: Deine Bestellung #${input.orderId} wurde verschickt!`]
+      : [`good news: your order #${input.orderId} has shipped!`],
+    extra: {
+      text: [...rows.map(([k, v]) => `${k}: ${v}`), input.trackingUrl ? `${trackLabel}: ${input.trackingUrl}` : ""],
+      html: `${rows.map(([k, v]) => `<p style="margin:0 0 4px;"><strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}</p>`).join("\n")}
+${input.trackingUrl ? button(input.trackingUrl, trackLabel) : ""}`,
+    },
+  });
+}
+
+export function voucherRedeemedEmail(input: { locale: string; buyerName: string; code: string; amount: string; recipientName?: string }) {
+  const de = input.locale !== "en";
+  const forWhom = input.recipientName ? (de ? ` für ${input.recipientName}` : ` for ${input.recipientName}`) : "";
+  return simpleEmail({
+    locale: input.locale,
+    subject: de ? `Dein Das House Gutschein wurde eingelöst (${input.code})` : `Your Das House voucher was redeemed (${input.code})`,
+    greeting: greet(de, input.buyerName),
+    paragraphs: de
+      ? [
+          `dein Gutschein ${input.code} über ${input.amount}${forWhom} wurde soeben im Das House eingelöst.`,
+          "Wir hoffen, es hat geschmeckt! Falls du diese Einlösung nicht erwartet hast, melde dich bitte unter info@dashouse.at.",
+        ]
+      : [
+          `your voucher ${input.code} worth ${input.amount}${forWhom} has just been redeemed at Das House.`,
+          "We hope it was a treat! If you didn't expect this, please let us know at info@dashouse.at.",
+        ],
+  });
+}
