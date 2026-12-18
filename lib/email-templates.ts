@@ -84,8 +84,8 @@ export function voucherEmail(input: VoucherEmailInput) {
   const greeting = de ? `Hallo${name ? ` ${name}` : ""},` : `Hi${name ? ` ${name}` : ""},`;
   const intro = de ? "danke für deinen Gutschein-Kauf! Hier sind die Details:" : "thank you for buying a gift voucher! Here are the details:";
   const redeem = de
-    ? "Einfach beim Besuch im Das House (Gumpendorfer Straße 51, 1060 Wien) vorzeigen. Einmalig einlösbar."
-    : "Just show it when visiting Das House (Gumpendorfer Straße 51, 1060 Vienna). Valid for one-time use.";
+    ? "Einfach beim Besuch im Das House (Gumpendorfer Straße 51, 1060 Wien) vorzeigen. Einmalig einlösbar. Keine Barablöse."
+    : "Just show it when visiting Das House (Gumpendorfer Straße 51, 1060 Vienna). Valid for one-time use. Not exchangeable for cash.";
   const unsubscribeLabel = de ? "Newsletter abbestellen" : "Unsubscribe from the newsletter";
 
   const text = joinText([
@@ -101,8 +101,6 @@ export function voucherEmail(input: VoucherEmailInput) {
     de ? `Zum Ausdrucken: ${input.link}` : `Printable version: ${input.link}`,
     "",
     redeem,
-    "",
-    "Das House",
     "",
     input.unsubscribeUrl ? `${unsubscribeLabel}: ${input.unsubscribeUrl}` : "",
   ]);
@@ -123,8 +121,7 @@ ${input.qrCid ? `<div style="margin-top:20px;"><img src="cid:${escapeHtml(input.
   const bodyHtml = `<p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
 <p style="margin:0;">${escapeHtml(intro)}</p>
 ${card}
-${button(input.link, de ? "Gutschein ausdrucken" : "Print voucher")}
-<p style="margin:24px 0 0;">Das House</p>`;
+${button(input.link, de ? "Gutschein ausdrucken" : "Print voucher")}`;
 
   const footerHtml = input.unsubscribeUrl
     ? `<a href="${escapeHtml(input.unsubscribeUrl)}" style="color:${MUTED};">${escapeHtml(unsubscribeLabel)}</a>`
@@ -175,8 +172,6 @@ export function orderEmail(input: OrderEmailInput) {
     "",
     labels.address,
     input.address,
-    "",
-    "Das House",
   ]);
 
   const row = (label: string, value: string, strong = false) =>
@@ -193,8 +188,7 @@ ${row(labels.shipping, input.shipping)}
 ${row(labels.total, input.total, true)}
 </table>
 <p style="margin:24px 0 4px;font-weight:700;">${escapeHtml(labels.address)}</p>
-<p style="margin:0;">${nl2br(input.address)}</p>
-<p style="margin:24px 0 0;">Das House</p>`;
+<p style="margin:0;">${nl2br(input.address)}</p>`;
 
   return {
     subject,

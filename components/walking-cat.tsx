@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const PX_PER_SECOND = 15;
+const PX_PER_SECOND = 20.00;
 const PAUSE_MS = 0;
+// Fraction of the cat already in frame when each pass starts (its head)
+const HEAD_START_RATIO = 0.55;
 
 export function WalkingCat() {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -48,6 +50,7 @@ export function WalkingCat() {
         [{ transform: `translateX(${-cat.offsetWidth}px)` }, { transform: `translateX(${track.clientWidth}px)` }],
         { duration: (distance / PX_PER_SECOND) * 1000, fill: "forwards" }
       );
+      anim.currentTime = ((cat.offsetWidth * HEAD_START_RATIO) / PX_PER_SECOND) * 1000;
       anim.onfinish = () => {
         timer = window.setTimeout(run, PAUSE_MS);
       };

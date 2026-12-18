@@ -87,13 +87,6 @@ function formatHoursRow(row: HoursRow, t: Dictionary, locale: Locale): string {
   return `${range} ${t.contact.closed}`;
 }
 
-const CATEGORY_ICONS: Record<string, string> = {
-  "Breakfast & Waffles": "burger.svg",
-  "Snacks & Meze": "snacks.svg",
-  Beverages: "drinks.svg",
-  "Cocktails & Spirits": "drinks.svg",
-};
-
 const CATEGORY_IMAGES: Record<string, string> = {
   "Breakfast & Waffles": "/demos/burger/images/others/burger.png",
   "Snacks & Meze": "/demos/burger/images/others/snacks.png",
@@ -344,7 +337,6 @@ export function HomeView({ categories, menuItems, business, menuPdfUrl, supportU
               {categoryNames.map((categoryName, index) => {
                 const items = grouped[categoryName] ?? [];
                 const category = categories.find((c) => c.name === categoryName);
-                const icon = CATEGORY_ICONS[categoryName] ?? "burger.svg";
                 const imageSrc = getCategoryImage(category ?? { id: 0, name: categoryName, description: null }, categoryName);
                 const isEven = index % 2 === 0;
                 const menuOrder = isEven ? "order-2 order-md-1" : "order-2 order-md-2";
@@ -364,12 +356,6 @@ export function HomeView({ categories, menuItems, business, menuPdfUrl, supportU
                           <div className="bottommargin">
                             <div className="before-heading font-secondary color mb-2">{t.menu.ourMenu}</div>
                             <div className="d-flex align-items-center dotted-bg">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={`/demos/burger/images/svg/${icon}`}
-                                alt=""
-                                width={60}
-                              />
                               <h1 className="font-border display-4 ls1 fw-bold mb-0 ms-3">{categoryName}</h1>
                             </div>
                           </div>

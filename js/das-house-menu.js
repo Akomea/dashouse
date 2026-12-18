@@ -229,7 +229,6 @@ class DasHouseMenu {
     }
 
     renderCategorySection(categoryName, items, index = 0) {
-        const categoryIcon = this.getCategoryIcon(categoryName);
         const imageSrc = this.getCategoryImage(categoryName);
         
         // Alternate layout: even index = menu left, image right; odd index = image left, menu right
@@ -245,7 +244,6 @@ class DasHouseMenu {
                             <div class="bottommargin">
                                 <div class="before-heading font-secondary color mb-2">Our Menu</div>
                                 <div class="d-flex align-items-center dotted-bg">
-                                    <img src="demos/burger/images/svg/${categoryIcon}" alt="" width="60">
                                     <h1 class="font-border display-4 ls1 fw-bold mb-0 ms-3">${categoryName}</h1>
                                 </div>
                             </div>
@@ -301,17 +299,6 @@ class DasHouseMenu {
         }
         
         return badges.join('');
-    }
-
-    getCategoryIcon(categoryName) {
-        // Use hardcoded SVG icons for category titles (small icons)
-        const iconMap = {
-            'Breakfast & Waffles': 'burger.svg',
-            'Snacks & Meze': 'snacks.svg',
-            'Beverages': 'drinks.svg',
-            'Cocktails & Spirits': 'drinks.svg'
-        };
-        return iconMap[categoryName] || 'burger.svg';
     }
 
     getCategoryImage(categoryName) {
