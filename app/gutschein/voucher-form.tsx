@@ -1,143 +1,351 @@
 "use client";
-
-import { useState } from "react";
+import {campaignEvent,currentSource,hideGift} from "@/lib/campaign-client";
+import {useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { VOUCHER_PRESETS_EUR, formatVoucherAmount } from "@/lib/vouchers";
+import { type Design, VOUCHER_PRESETS_EUR, formatVoucherAmount, deliveryLabel, sendAt } from "@/lib/vouchers";
+import { Artwork, Cat } from "./artwork";
 
-const fill = (text: string, values: Record<string, string | number>) =>
-  Object.entries(values).reduce((acc, [k, v]) => acc.replace(`{${k}}`, String(v)), text);
-
-export function VoucherForm() {
+export function VoucherForm({ edition, minDate, enabled }: { edition: Design; minDate: string; enabled: boolean }) {
+  useEffect(()=>{hideGift()},[]);
   const { locale, t } = useLanguage();
-  const v = t.voucher;
-  const [amount, setAmount] = useState<number>(50);
+  const v = t.voucher,
+    d = locale === "de",
+    c = v.gift;
+  const [design, setDesign] = useState<Design>("classic");
+  const [amount, setAmount] = useState("50");
+  const [custom, setCustom] = useState(false);
   const [recipientName, setRecipientName] = useState("");
-  const [message, setMessage] = useState("");
-  const [newsletter, setNewsletter] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState("");
-
-  const submit = async (e: React.FormEvent) => {
+  const [sender, setSender] = useState("");
+  const preview = useRef<HTMLDialogElement>(null);
+  const recipient = useRef<HTMLInputElement>(null);
+  const [occasion, setOccasion] = useState<number | null>(null);
+  const [choice, setChoice] = useState(1);
+  const [draft, setDraft] = useState("");
+  const [savedDraft, setSavedDraft] = useState("");
+  const suggestions = occasion === null ? null : c.occasions[occasion];
+  const suggestion = suggestions?.[choice] ?? "";
+  const message = draft || suggestion;
+  const personalised = Boolean(recipientName.trim() || sender.trim() || message.trim());
+  const [delivery, setDelivery] = useState("self");
+  const [email, setEmail] = useState("");
+  const [date, setDate] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const direct = delivery !== "self",
+    later = delivery === "scheduled";
+  const valid = Number.isInteger(+amount) && +amount >= 10 && +amount <= 300;
+  const price = valid ? formatVoucherAmount(+amount * 100, locale) : "—";
+  const artwork = (
+    <Artwork
+      design={design}
+      amount={valid ? +amount * 100 : 0}
+      name={recipientName}
+      sender={sender}
+      message={message}
+    />
+  );
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setSubmitting(true);
-    setError("");
+    if (busy || !valid) return;
+    setBusy(true);
+    setError(false);
     try {
+      const campaign=currentSource();
       const res = await fetch("/api/vouchers/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount, recipientName, message, newsletter, locale }),
+        body: JSON.stringify({
+          campaign,design,
+          amount: +amount,
+          recipientName,
+          sender,
+          message,
+          locale,
+          delivery,
+          email: direct ? email : undefined,
+          date: later ? date : undefined,
+        }),
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.url) throw new Error(data.error);
-      window.location.href = data.url;
+      const data = await res.json();
+      if (!res.ok || !data.url) throw Error();
+      if(campaign)campaignEvent(campaign,"checkout");
+      window.location.assign(data.url);
     } catch {
-      setError(v.errorGeneric);
-      setSubmitting(false);
+      setError(true);
+      setBusy(false);
     }
-  };
-
+  }
   return (
-    <div className="gift-shop-page voucher-page">
-      <section id="content">
-        <div className="content-wrap" style={{ paddingTop: 0 }}>
-          <div className="gift-shop-header">
-            <div className="container">
-              <h1>{v.title}</h1>
-              <p>{v.subtitle}</p>
-            </div>
+    <main className="dh-gifts">
+      <div className="dh-hero">
+        <div>
+          <span className="dh-kicker">Das House · 1060 Wien</span>
+          <h1>{c.heading}</h1>
+          <p>{c.lead}</p>
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/demos/burger/images/others/customers-with-food-cat.jpg" alt={c.photo} />
+      </div>
+      <div className="dh-grid">
+        <aside id="gift-preview">
+          <div className="dh-stay">
+            <div className="dh-kicker">{c.preview}</div>
+            {artwork}
+            <div className="dh-caption">{c.caption}</div>
           </div>
-
-          <div className="shop-body">
-            <div className="container">
-              <div className="row g-5">
-                <div className="col-lg-7">
-                  <form onSubmit={submit} className="voucher-form" noValidate>
-                    <fieldset className="mb-4">
-                      <legend className="voucher-label">{v.amountLabel}</legend>
-                      <div className="voucher-amounts">
-                        {VOUCHER_PRESETS_EUR.map((value) => (
-                          <button
-                            key={value}
-                            type="button"
-                            className={`voucher-amount${amount === value ? " is-active" : ""}`}
-                            aria-pressed={amount === value}
-                            onClick={() => setAmount(value)}
-                          >
-                            €{value}
-                          </button>
-                        ))}
-                      </div>
-                    </fieldset>
-
-                    <div className="mb-3">
-                      <label htmlFor="voucher-recipient" className="voucher-label">{v.recipientLabel}</label>
-                      <input
-                        id="voucher-recipient"
-                        className="form-control"
-                        maxLength={120}
-                        value={recipientName}
-                        onChange={(e) => setRecipientName(e.target.value)}
-                        placeholder={v.recipientPlaceholder}
-                      />
-                    </div>
-
-                    <div className="mb-3">
-                      <label htmlFor="voucher-message" className="voucher-label">{v.messageLabel}</label>
-                      <textarea
-                        id="voucher-message"
-                        className="form-control"
-                        rows={3}
-                        maxLength={300}
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder={v.messagePlaceholder}
-                      />
-                      <small className="text-muted">{message.length}/300</small>
-                    </div>
-
-                    <div className="form-check mb-4">
-                      <input
-                        id="voucher-newsletter"
-                        type="checkbox"
-                        className="form-check-input"
-                        checked={newsletter}
-                        onChange={(e) => setNewsletter(e.target.checked)}
-                      />
-                      <label htmlFor="voucher-newsletter" className="form-check-label small">{v.newsletterOptIn}</label>
-                    </div>
-
-                    {error && <div className="alert alert-danger" role="alert">{error}</div>}
-
-                    <button type="submit" className="btn gift-add-btn voucher-buy" disabled={submitting}>
-                      {submitting ? v.redirecting : fill(v.buy, { amount: formatVoucherAmount(amount * 100, locale) })}
-                    </button>
-                    <p className="small text-muted mt-2 mb-0">{v.taxNote}</p>
-                  </form>
-                </div>
-
-                <div className="col-lg-5">
-                  <div className="voucher-preview" aria-hidden="true">
-                    <div className="voucher-preview-brand">Das House</div>
-                    <div className="voucher-preview-title">{v.cardTitle}</div>
-                    <div className="voucher-preview-amount">{formatVoucherAmount(amount * 100, locale)}</div>
-                    {recipientName && <div className="voucher-preview-for">{v.cardFor} {recipientName}</div>}
-                    {message && <p className="voucher-preview-message">“{message}”</p>}
-                  </div>
-                  <div className="shop-about mt-4">
-                    <h2>{v.howHeading}</h2>
-                    <ol className="voucher-steps">
-                      {v.howSteps.map((step) => (
-                        <li key={step}>{step}</li>
-                      ))}
-                    </ol>
-                    <p className="small text-muted mb-0">{v.terms}</p>
-                  </div>
-                </div>
+        </aside>
+        <form onSubmit={submit}>
+          <fieldset>
+            <legend>{c.choose}</legend>
+            <div className="dh-options">
+              {(["classic", "playful", edition] as Design[]).map((art, i) => (
+                <button
+                  type="button"
+                  key={art}
+                  className={"dh-" + art}
+                  aria-pressed={art === design}
+                  onClick={() => setDesign(art)}
+                >
+                  <Cat design={art} />
+                  {c.designs[i]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>{v.amountLabel}</legend>
+            <div className="dh-options dh-prices">
+              {VOUCHER_PRESETS_EUR.map((a) => (
+                <button
+                  key={a}
+                  type="button"
+                  aria-pressed={!custom && +amount === a}
+                  onClick={() => {
+                    setCustom(false);
+                    setAmount(String(a));
+                  }}
+                >
+                  {a} €
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className="dh-custom"
+              aria-expanded={custom}
+              onClick={() => {
+                setCustom(!custom);
+                setAmount(custom ? "50" : "");
+              }}
+            >
+              {custom ? "− " : "+ "}
+              {c.custom}
+            </button>
+            {custom ? (
+              <label>
+                {c.range}
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  required
+                  min="10"
+                  max="300"
+                  step="1"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </label>
+            ) : (
+              <small>{c.ideas[VOUCHER_PRESETS_EUR.findIndex((a) => a === +amount)]}</small>
+            )}
+          </fieldset>
+          <fieldset>
+            <legend>{c.personal}</legend>
+            <p className="dh-invite">{c.intro}</p>
+            <div className="dh-names">
+              <label>
+                {v.recipientLabel}
+                <input
+                  ref={recipient}
+                  maxLength={120}
+                  value={recipientName}
+                  onChange={(e) => setRecipientName(e.target.value)}
+                />
+              </label>
+              <label>
+                {c.from}
+                <input maxLength={120} value={sender} onChange={(e) => setSender(e.target.value)} />
+              </label>
+            </div>
+            <div className="dh-occasions" role="group" aria-label={c.ideasLabel}>
+              {c.occasions.map(([label], index) => (
+                <button
+                  type="button"
+                  key={index}
+                  aria-pressed={occasion === index}
+                  onClick={() => {
+                    setOccasion(index === occasion ? null : index);
+                    setChoice(1);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            {suggestions && (
+              <div className="dh-idea">
+                <span aria-live="polite">{draft ? suggestion : null}</span>
+                {draft && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSavedDraft(draft);
+                      setDraft("");
+                    }}
+                  >
+                    {c.replace}
+                  </button>
+                )}
+                <button type="button" onClick={() => setChoice(choice === suggestions.length - 1 ? 1 : choice + 1)}>
+                  ↻ {c.another}
+                </button>
               </div>
+            )}
+            <label className="dh-note">
+              <span aria-hidden="true">✎ </span>
+              {v.messageLabel}
+              <textarea
+                rows={4}
+                maxLength={300}
+                value={message}
+                placeholder={c.example}
+                onChange={(e) => {
+                  setDraft(e.target.value);
+                  setOccasion(null);
+                  setSavedDraft("");
+                }}
+              />
+            </label>
+            <div className="dh-note-meta">
+              <small>{c.optional}</small>
+              <small>{message.length}/300</small>
             </div>
+            {savedDraft && (
+              <button
+                type="button"
+                className="dh-custom"
+                onClick={() => {
+                  setDraft(savedDraft);
+                  setOccasion(null);
+                  setSavedDraft("");
+                }}
+              >
+                {c.undo}
+              </button>
+            )}
+            <button
+              className="dh-preview-link"
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => preview.current?.showModal()}
+            >
+              {c.openPreview}
+            </button>
+          </fieldset>
+          <fieldset>
+            <legend>{c.delivery}</legend>
+            {(enabled ? ["self", "direct", "scheduled"] : ["self"]).map((m, i) => (
+              <label className="dh-radio" key={m}>
+                <input
+                  type="radio"
+                  name="delivery"
+                  value={m}
+                  checked={delivery === m}
+                  onChange={() => setDelivery(m)}
+                />
+                {c.modes[i]}
+              </label>
+            ))}
+            {direct && (
+              <label>
+                {c.email}
+                <input
+                  type="email"
+                  required
+                  autoComplete="off"
+                  maxLength={254}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </label>
+            )}
+            {later && (
+              <label>
+                {c.date}
+                <input type="date" required min={minDate} value={date} onChange={(e) => setDate(e.target.value)} />
+              </label>
+            )}
+            {direct && (
+              <div className="dh-review">
+                {c.review}
+                <br />
+                <b>
+                  {email} · {later && !date ? "08:00" : deliveryLabel(later ? sendAt(date) : null, locale)}
+                </b>
+              </div>
+            )}
+          </fieldset>
+          {!personalised && (
+            <div className="dh-reminder">
+              <strong>{c.reminder}</strong> {c.hint}{" "}
+              <button type="button" onClick={() => recipient.current?.focus()}>
+                {c.personalise} →
+              </button>
+            </div>
+          )}
+          <small>
+            {v.terms} {c.balance}
+          </small>
+          {error && <p role="alert">{v.errorGeneric}</p>}
+          <div className="dh-pay">
+            <button disabled={busy} type="submit">
+              {busy ? v.redirecting : v.buy.replace("{amount}", price)}
+            </button>
           </div>
+          <small>{v.taxNote}</small>
+        </form>
+      </div>
+      <dialog className="dh-popup" ref={preview} aria-label={c.preview}>
+        <button type="button" onClick={() => preview.current?.close()}>
+          {c.closePreview} ×
+        </button>
+        {artwork}
+      </dialog>
+      <section className="dh-faq">
+        <h2>{c.faq}</h2>
+        {c.questions.map((q, i) =>
+          i === 2 && !enabled ? null : (
+            <details key={q}>
+              <summary>{q}</summary>
+              <p>{c.answers[i]}</p>
+            </details>
+          ),
+        )}
+      </section>
+      <section className="dh-story">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/demos/burger/images/others/lady-petting-cat.jpg"
+          alt={
+            d ? "Eine Frau streichelt eine getigerte Katze im Das House" : "A woman petting a tabby cat at Das House"
+          }
+          loading="lazy"
+        />
+        <div>
+          <h2>{c.story}</h2>
+          <p>{t.support.body1}</p>
         </div>
       </section>
-    </div>
+    </main>
   );
 }

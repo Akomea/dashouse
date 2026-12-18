@@ -1,42 +1,4 @@
 /* Gift voucher purchase + printable voucher */
-.voucher-label {
-  display: block;
-  font-family: "Dosis", sans-serif;
-  font-weight: 700;
-  font-size: 1.05rem;
-  margin-bottom: 8px;
-  color: var(--shop-ink, #2c3e50);
-}
-
-.voucher-amounts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.voucher-amount {
-  min-width: 84px;
-  padding: 12px 18px;
-  border: 2px solid var(--shop-line, #e8e8e6);
-  border-radius: 10px;
-  background: #fff;
-  color: var(--shop-ink, #2c3e50);
-  font-weight: 700;
-  font-size: 1.05rem;
-  transition: border-color 150ms ease, background-color 150ms ease;
-}
-
-.voucher-amount:hover,
-.voucher-amount:focus-visible {
-  border-color: var(--shop-teal, #39706a);
-}
-
-.voucher-amount.is-active {
-  border-color: var(--shop-teal, #39706a);
-  background: var(--shop-teal, #39706a);
-  color: #fff;
-}
-
 .voucher-buy {
   width: 100%;
   padding: 14px 22px !important;
@@ -171,5 +133,545 @@
     box-shadow: none;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+}
+
+body:has(.dh-gifts) .support-pill {
+  background: #285c52 !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+.dh-gifts {
+  max-width: none;
+  background: #faf7f2;
+  color: #252522;
+  padding: 90px max(5%, calc((100% - 1120px) / 2)) 64px;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+}
+.dh-gifts h1,
+.dh-gifts h2,
+.dh-gifts legend {
+  color: #214d45 !important;
+  font-family: Georgia, serif !important;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+.dh-hero,
+.dh-story,
+.dh-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  align-items: center;
+}
+.dh-hero h1 {
+  font-size: clamp(36px, 4.2vw, 62px);
+  margin: 15px 0;
+}
+.dh-hero p,
+.dh-story p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+.dh-hero img,
+.dh-story img {
+  width: 100%;
+  height: clamp(220px, 22vw, 315px);
+  object-fit: cover;
+  border-radius: 110px 18px 110px 18px;
+}
+.dh-grid {
+  margin: 48px auto;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  border-top: 1px solid #dfd8cc;
+  padding-top: 38px;
+}
+.dh-grid aside {
+  grid-area: 1/2;
+  text-align: center;
+  height: 100%;
+  min-width: 0;
+}
+.dh-stay {
+  position: sticky;
+  top: 110px;
+}
+.dh-caption {
+  color: #52635f;
+  font-size: 0.88rem;
+}
+.dh-gifts fieldset {
+  border: 0;
+  margin: 0 0 24px;
+  padding: 0;
+  min-width: 0;
+}
+.dh-gifts legend {
+  float: none;
+  font-size: 26px;
+  margin: 0 0 14px;
+  padding: 0;
+}
+.dh-options,
+.dh-names {
+  display: flex;
+  gap: 9px;
+}
+.dh-options button {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #cec8bd;
+  background: #fff;
+  border-radius: 13px;
+  padding: 10px 2px;
+  color: #285c52;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dh-options button:hover,
+.dh-options button[aria-pressed="true"] {
+  border-color: #285c52;
+  box-shadow: inset 0 0 0 1px #285c52;
+  background: var(--paper, #ecf2ed);
+}
+.dh-prices button[aria-pressed="true"],
+.dh-pay button {
+  background: #285c52;
+  color: white;
+}
+.dh-prices button {
+  font-size: 17px;
+  min-height: 48px;
+}
+.dh-custom {
+  background: none;
+  color: #285c52;
+  text-decoration: underline;
+  border: 0;
+  padding: 10px 0;
+}
+.dh-gifts small {
+  display: block;
+  color: #555951;
+  line-height: 1.5;
+}
+.dh-gifts label {
+  flex: 1;
+  min-width: 0;
+  display: block;
+  color: #264f47;
+  font:
+    600 14px/1.5 system-ui,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 0 0 12px;
+}
+.dh-gifts input:not([type="radio"]),
+.dh-gifts textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: white;
+  color: #252522;
+  border: 1px solid #aba89f;
+  border-radius: 9px;
+  font: 400 16px/1.5 system-ui;
+  padding: 10px;
+  margin-top: 5px;
+  scroll-margin: 130px 0;
+}
+.dh-gifts input[type="radio"] {
+  accent-color: #285c52;
+  margin-right: 10px;
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+}
+.dh-gifts .dh-radio {
+  cursor: pointer;
+  padding: 6px 0;
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+.dh-review {
+  padding: 15px;
+  background: #eee9df;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.dh-gifts :focus-visible {
+  outline: 3px solid #935727;
+  outline-offset: 3px;
+}
+.dh-pay {
+  padding: 12px 0;
+  background: #faf7f2;
+}
+.dh-pay button {
+  border: 0;
+  width: 100%;
+  padding: 17px;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.dh-pay button:hover {
+  background: #163d36;
+}
+.dh-pay button:disabled {
+  opacity: 0.65;
+}
+.dh-faq {
+  max-width: 830px;
+  margin: 72px auto;
+}
+.dh-gifts h2 {
+  font-size: clamp(29px, 3vw, 40px);
+  margin-bottom: 20px;
+}
+.dh-faq details {
+  border-bottom: 1px solid #cfcbc3;
+  padding: 17px 0;
+}
+.dh-faq summary {
+  font-weight: 600;
+  cursor: pointer;
+  color: #285c52;
+}
+.dh-faq p {
+  margin: 12px 0 0;
+}
+@media (max-width: 1200px) {
+  body:has(.dh-gifts) :is(.feedback-fab, #gotoTop) {
+    display: none !important;
+  }
+}
+@media (max-width: 991px) {
+  .dh-gifts {
+    padding-top: 112px;
+  }
+}
+@media (max-width: 800px) {
+  .dh-hero,
+  .dh-grid,
+  .dh-story {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    align-items: stretch;
+  }
+  .dh-hero img,
+  .dh-story img {
+    height: 145px;
+    object-position: 50% 38%;
+    border-radius: 48px 12px;
+  }
+  .dh-grid {
+    margin: 25px 0;
+    padding-top: 22px;
+  }
+  .dh-grid aside {
+    height: auto;
+  }
+
+  .dh-art .dh-cat {
+    max-width: 125px;
+  }
+  .dh-grid .dh-art {
+    margin: 8px auto;
+  }
+  .dh-grid .dh-art strong {
+    margin: 3px;
+  }
+  .dh-pay {
+    position: sticky;
+    bottom: 0;
+    z-index: 15;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .dh-options {
+    gap: 5px;
+  }
+  .dh-options button {
+    font-size: 14px;
+  }
+  .dh-gifts form {
+    overflow: visible;
+  }
+}
+@media (max-width: 390px) {
+  .dh-names {
+    display: block;
+  }
+  .dh-prices {
+    flex-wrap: wrap;
+  }
+  .dh-prices button {
+    min-width: 50px;
+  }
+  .dh-options button {
+    font-size: 13px;
+  }
+  .dh-issued .voucher-card-code {
+    font-size: 16px;
+  }
+}
+@media print {
+  body:has(.voucher-card) :is(header, footer, .gift-shop-header, .feedback-button, #gotoTop) {
+    display: none !important;
+  }
+  .voucher-page .voucher-card {
+    position: static;
+    transform: none;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px;
+    break-inside: avoid;
+  }
+  .dh-issued .dh-art {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+  .dh-issued .dh-art p {
+    font-size: 14px;
+  }
+  .voucher-card .dh-cat {
+    max-width: 160px;
+  }
+}
+
+.dh-gifts .dh-options button[aria-pressed="true"] {
+  position: relative;
+}
+.dh-options:not(.dh-prices) button[aria-pressed="true"]::after {
+  content: "✓";
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: #285c52;
+  color: white;
+  width: 19px;
+  height: 19px;
+  line-height: 19px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+.voucher-page .gift-shop-header {
+  padding-top: calc(var(--shop-header-offset) + 88px);
+}
+@media print {
+  .voucher-page .shop-body,
+  .voucher-page .container,
+  .voucher-page .content-wrap {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .voucher-page .voucher-card ~ * {
+    display: none !important;
+  }
+}
+@media (min-width: 992px) {
+  body:has(.dh-gifts) #header .menu-link {
+    padding-inline: 8px;
+    font-size: 12px;
+    letter-spacing: 1px;
+  }
+  body:has(.dh-gifts) #header .header-row {
+    flex-wrap: nowrap;
+  }
+}
+@media (min-width: 992px) and (max-width: 1199px) {
+  body:has(.dh-gifts) #header .noborder.menu-item {
+    display: none;
+  }
+  body:has(.dh-gifts) #header .menu-link {
+    padding-inline: 6px;
+    letter-spacing: 0.4px;
+  }
+  body:has(.dh-gifts) #logo {
+    min-width: 110px;
+    margin-right: 10px;
+  }
+  body:has(.dh-gifts) #logo img {
+    max-width: 110px;
+    object-fit: contain;
+  }
+}
+.dh-preview-link {
+  display: none;
+}
+@media (max-width: 800px) {
+  .dh-grid {
+    display: block;
+  }
+  .dh-grid form {
+    display: contents;
+  }
+  .dh-grid aside {
+    margin-bottom: 25px;
+    scroll-margin-top: 110px;
+  }
+  .dh-preview-link {
+    display: inline-block;
+    text-decoration: underline;
+    color: #285c52;
+  }
+  .dh-grid fieldset {
+    scroll-margin-block: 110px;
+  }
+}
+
+.dh-hero img,
+.dh-story img {
+  height: auto;
+  aspect-ratio: 19 / 10;
+  object-position: 50% 28%;
+}
+
+.dh-invite {
+  margin: 0 0 16px;
+  color: #52635f;
+}
+.dh-names {
+  align-items: flex-end;
+}
+.dh-occasions,
+.dh-idea,
+.dh-note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.dh-occasions {
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 6px;
+  margin: 0 -6px 6px;
+}
+.dh-occasions button {
+  flex: none;
+  white-space: nowrap;
+  width: auto;
+  border: 1px solid #d4cec2;
+  border-radius: 30px;
+  padding: 7px 10px;
+  background: white;
+  color: #214d45;
+  font: 500 13px/1.4 system-ui;
+  cursor: pointer;
+}
+.dh-occasions button:hover {
+  border-color: #285c52;
+}
+.dh-occasions button[aria-pressed="true"] {
+  background: #285c52;
+  color: white;
+}
+.dh-idea {
+  font-size: 14px;
+  margin-bottom: 14px;
+  column-gap: 16px;
+}
+.dh-idea span:not(:empty) {
+  width: 100%;
+  font:
+    italic 17px/1.5 Georgia,
+    serif;
+}
+.dh-idea button, .dh-reminder button, .dh-popup button {
+  width: auto;
+}
+.dh-idea button,
+.dh-reminder button,
+.dh-popup button,
+.dh-preview-link {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  color: #285c52;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.dh-gifts .dh-note {
+  margin-bottom: 5px;
+}
+.dh-gifts .dh-note textarea {
+  background:
+    repeating-linear-gradient(transparent 0 27px, #dfd7c5 27px 28px) 0 8px,
+    #fffdf6;
+  padding: 8px 14px;
+  font:
+    italic 18px/28px Georgia,
+    serif;
+  color: #214d45;
+  resize: vertical;
+}
+.dh-note-meta {
+  justify-content: space-between;
+}
+.dh-reminder {
+  background: #eee9df;
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  font-size: 15px;
+}
+.dh-preview-link {
+  margin-top: 14px;
+  width: 100%;
+  border: 1px solid #285c52;
+  padding: 10px;
+  border-radius: 10px;
+  text-decoration: none;
+}
+.dh-popup {
+  margin: auto;
+  width: min(96vw, 560px);
+  max-width: 100%;
+  padding: 12px;
+  background: #faf7f2;
+  border: none;
+  border-radius: 16px;
+  text-align: right;
+  max-height: 90dvh;
+}
+.dh-popup button {
+  position: sticky;
+  top: 0;
+  background: #faf7f2;
+  z-index: 1;
+  padding: 8px;
+}
+.dh-popup::backdrop {
+  background: #092c27aa;
+}
+body:has(.dh-popup[open]) {
+  overflow: hidden;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .dh-grid .dh-preview-ticket :is(.dh-dedication, .dh-signature, p) {
+    animation: dh-write 0.25s ease-out;
+  }
+}
+@keyframes dh-write {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

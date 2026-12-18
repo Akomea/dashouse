@@ -1,5 +1,6 @@
 "use client";
 
+import { ChristmasContext } from "./christmas-context";
 import { usePathname } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -33,11 +34,11 @@ export function SiteLayoutWrapper({
     <LanguageProvider>
       <CartProvider>
         <SiteHeader phone={phone} christmas={christmas} supportUrl={support.url} />
-        {children}
+        <ChristmasContext.Provider value={christmas}>{children}</ChristmasContext.Provider>
         <SiteFooter supportUrl={support.url} />
         <GotoTop />
-        <FeedbackButton />
-        {christmas && <ChristmasSnow />}
+        {pathname!=="/gutschein/success"&&<FeedbackButton />}
+        {christmas && !pathname?.startsWith("/gutschein") && <ChristmasSnow />}
         <CartDrawer />
       </CartProvider>
     </LanguageProvider>

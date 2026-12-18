@@ -25,13 +25,14 @@ function buildDocs({ email, phone }: LegalContact): Record<"de" | "en", LegalDoc
         {
           title: "3. Reichweitenmessung mit Vercel Web Analytics",
           blocks: [
+            "Für Gutscheine zählen wir Aufrufe, Klicks und Interaktionen je Platzierung und Tag. Im Sitzungsspeicher des Tabs merken wir uns den zuletzt genutzten Gutscheinlink und ob die Geschenkbox ausgeblendet wurde. Bei der Bestellung speichern wir die Platzierung und Kampagnenvariante zur Auswertung bezahlter Gutscheine. Die Kampagnenstatistik enthält keine Namen, Kontaktdaten, Grußtexte, Gutscheincodes oder Angaben aus dem Adoptionsantrag.",
             "Wir nutzen Vercel Web Analytics, um die Nutzung unserer Website in anonymisierter, aggregierter Form auszuwerten (z. B. Seitenaufrufe, Herkunftsland, Gerätetyp). Dabei werden keine Cookies gesetzt und keine Daten gespeichert, die dich persönlich identifizieren. Rechtsgrundlage ist unser berechtigtes Interesse an der Verbesserung unseres Angebots (Art. 6 Abs. 1 lit. f DSGVO).",
           ],
         },
         {
           title: "4. Cookies und lokale Speicherung",
           blocks: [
-            "Wir verwenden ausschließlich technisch notwendige Cookies und lokale Speicherung im Browser (§ 165 Abs. 3 TKG 2021, Art. 6 Abs. 1 lit. f DSGVO):",
+            "Für den Betrieb der Website verwenden wir folgende Cookies und Browserspeicher (§ 165 Abs. 3 TKG 2021, Art. 6 Abs. 1 lit. f DSGVO):",
             {
               list: [
                 "dh_locale (Cookie, 1 Jahr): speichert deine gewählte Sprache.",
@@ -131,13 +132,14 @@ function buildDocs({ email, phone }: LegalContact): Record<"de" | "en", LegalDoc
         {
           title: "3. Audience measurement with Vercel Web Analytics",
           blocks: [
+            "We count voucher promotion views, clicks and interactions by placement and day. Tab session storage remembers the last voucher promotion clicked and whether the gift box was hidden. We store the placement and campaign variant with the order to measure paid voucher sales. Campaign metrics exclude names, contact details, messages, voucher codes and adoption form data.",
             "We use Vercel Web Analytics to evaluate how our website is used in anonymised, aggregated form (e.g. page views, country of origin, device type). No cookies are set and no data that identifies you personally is stored. The legal basis is our legitimate interest in improving our website (Art. 6(1)(f) GDPR).",
           ],
         },
         {
           title: "4. Cookies and local storage",
           blocks: [
-            "We only use technically necessary cookies and browser storage (§ 165(3) TKG 2021, Art. 6(1)(f) GDPR):",
+            "We use the following cookies and browser storage to operate the website (§ 165(3) TKG 2021, Art. 6(1)(f) GDPR):",
             {
               list: [
                 "dh_locale (cookie, 1 year): stores your selected language.",

@@ -1,5 +1,6 @@
 "use client";
 
+import {GiftBox} from "@/components/voucher-campaign";
 import Link from "next/link";
 import { FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -62,6 +63,7 @@ function scrollToFirstError(errors: AdoptFieldErrors) {
 export default function AdoptPage() {
   const t = useT();
   const { locale } = useLanguage();
+  const [editing,setEditing]=useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -134,6 +136,7 @@ export default function AdoptPage() {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    setEditing(true);
     setErrorMsg("");
 
     const payload = {
@@ -192,6 +195,7 @@ export default function AdoptPage() {
       setStorageDown(false);
 
       setStatus("success");
+      setEditing(false);
       setForm(emptyForm);
       setFieldErrors({});
     } catch {
@@ -204,6 +208,7 @@ export default function AdoptPage() {
 
   return (
     <div className="adopt-page">
+      <GiftBox adoption editing={editing}/>
       <header className="adopt-hero">
         <h1>{t.adopt.title}</h1>
         <p>{t.adopt.subtitle}</p>
@@ -238,7 +243,7 @@ export default function AdoptPage() {
           <p className="adopt-intro">{t.adopt.intro}</p>
           <p className="adopt-required-note">{t.adopt.requiredNote}</p>
 
-          <form onSubmit={onSubmit} noValidate>
+          <form onFocusCapture={()=>setEditing(true)} onChangeCapture={()=>setEditing(true)} onSubmit={onSubmit} noValidate>
             <div className="adopt-columns">
               <div>
                 <section className="adopt-section">

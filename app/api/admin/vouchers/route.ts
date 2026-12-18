@@ -1,3 +1,4 @@
+import { resend } from "@/lib/voucher-delivery";
 import { NextRequest } from "next/server";
 import { z } from "zod";
 import { fail, ok } from "@/lib/api";
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
 
 const patchSchema = z.object({
   id: z.number().int().positive(),
-  action: z.enum(["redeem", "cancel"]),
+  action: z.enum(["redeem", "cancel", "gift", "confirmation"]),
   note: z.string().trim().max(500).optional().default(""),
 });
 
@@ -30,8 +31,13 @@ export async function PATCH(req: NextRequest) {
   if (!parsed.success) return fail("id and action are required");
   const { id, action, note } = parsed.data;
   try {
+    if (action === "gift" || action === "confirmation") {
+      const sent = await resend(id, action, process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || req.nextUrl.origin);
+      return sent ? ok({}) : fail("Not eligible to resend", 409);
+    }
     const voucher = action === "redeem" ? await redeemVoucher(id, note) : await cancelVoucher(id, note);
-    if (!voucher) return fail("This voucher is not active (already redeemed or cancelled).", 409, { code: "NOT_ACTIVE" });
+    if (!voucher)
+      return fail("This voucher is not active (already redeemed or cancelled).", 409, { code: "NOT_ACTIVE" });
     if (action === "redeem") await sendVoucherRedeemedEmail(voucher);
     return ok({ data: voucher });
   } catch (error) {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import { SiteAnalytics } from "@/components/site-analytics";
 import "./globals.css";
 import { SiteLayoutWrapper } from "@/components/site-layout-wrapper";
 import { LocalBusinessJsonLd } from "@/components/local-business-json-ld";
@@ -66,7 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div id="wrapper" className="clearfix">
           <SiteLayoutWrapper phone={business.phone} christmas={christmas} support={support}>{children}</SiteLayoutWrapper>
         </div>
-        <Analytics />
+        <SiteAnalytics />
       </body>
     </html>
   );

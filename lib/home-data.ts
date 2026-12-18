@@ -41,6 +41,7 @@ export type HomeData = {
   categories: MenuCategory[];
   menuItems: MenuItem[];
   business: BusinessInfo;
+  voucherSeason:string;
   menuPdfUrl: string;
   supportUrl: string;
   supportMonthlyUrl: string;
@@ -85,6 +86,7 @@ export async function getHomeData(): Promise<HomeData> {
       is_gluten_free: Boolean(m.is_gluten_free),
     })),
     business,
+    voucherSeason:setting("voucher_season"),
     menuPdfUrl: setting("menu_pdf_url").trim(),
     supportUrl: safeHttpsUrl(setting("support_url")),
     supportMonthlyUrl: safeHttpsUrl(setting("support_monthly_url")),

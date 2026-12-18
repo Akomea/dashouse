@@ -8,6 +8,7 @@ import {
   orderEmail,
   orderShippedEmail,
   voucherEmail,
+  voucherConfirmation,
   voucherRedeemedEmail,
 } from "./email-templates.ts";
 
@@ -31,7 +32,10 @@ test("shared email header shows the centered signboard instead of plain text", (
     voucherEmail(base).html,
     newsletterWelcomeEmail({ locale: "de", unsubscribeUrl: "https://dashouse.at/unsubscribe" }).html,
   ]) {
-    assert.match(html, /<td align="center"[^>]*>\s*<img src="https:\/\/dashouse\.at\/email-signboard\.png" width="180" height="173" alt="Das House"/);
+    assert.match(
+      html,
+      /<td align="center"[^>]*>\s*<img src="https:\/\/dashouse\.at\/email-signboard\.png" width="180" height="173" alt="Das House"/,
+    );
   }
 });
 
@@ -67,7 +71,10 @@ test("voucher email includes unsubscribe link only when provided", () => {
 
 test("voucher email subject follows locale", () => {
   assert.equal(voucherEmail(base).subject, "Dein Das House Gutschein (€ 50,00)");
-  assert.equal(voucherEmail({ ...base, locale: "en", amount: "€50.00" }).subject, "Your Das House gift voucher (€50.00)");
+  assert.equal(
+    voucherEmail({ ...base, locale: "en", amount: "€50.00" }).subject,
+    "Your Das House gift voucher (€50.00)",
+  );
 });
 
 test("order email renders lines, totals and escaped address", () => {
@@ -93,7 +100,10 @@ test("adoption confirmation follows locale and escapes the name", () => {
   assert.equal(de.subject, "Wir haben deinen Katzen-Adoptionsantrag erhalten — Das House");
   assert.ok(de.html.includes("Hallo Eva &lt;i&gt;,"));
   assert.ok(de.text.startsWith("Hallo Eva <i>,"));
-  assert.equal(adoptionConfirmationEmail({ locale: "en", name: "Eva" }).subject, "We received your cat adoption application — Das House");
+  assert.equal(
+    adoptionConfirmationEmail({ locale: "en", name: "Eva" }).subject,
+    "We received your cat adoption application — Das House",
+  );
 });
 
 test("newsletter welcome includes the unsubscribe link in html and text", () => {
@@ -109,7 +119,10 @@ test("message received email quotes the escaped message and varies by kind", () 
   assert.equal(contact.subject, "Wir haben deine Nachricht erhalten — Das House");
   assert.ok(contact.html.includes("Hi &lt;b&gt;<br>Zeile 2"));
   assert.ok(contact.text.includes("Zeile 2"));
-  assert.equal(messageReceivedEmail({ locale: "en", kind: "feedback", message: "x" }).subject, "Thanks for your feedback — Das House");
+  assert.equal(
+    messageReceivedEmail({ locale: "en", kind: "feedback", message: "x" }).subject,
+    "Thanks for your feedback — Das House",
+  );
 });
 
 test("shipped email shows tracking button only when a url is given", () => {
@@ -124,7 +137,31 @@ test("shipped email shows tracking button only when a url is given", () => {
 });
 
 test("voucher redeemed email mentions code and amount", () => {
-  const { subject, text } = voucherRedeemedEmail({ locale: "de", buyerName: "Anna", code: "DH-ABCD-EFGH", amount: "€ 50,00", recipientName: "Max" });
+  const { subject, text } = voucherRedeemedEmail({
+    locale: "de",
+    buyerName: "Anna",
+    code: "DH-ABCD-EFGH",
+    amount: "€ 50,00",
+    recipientName: "Max",
+  });
   assert.equal(subject, "Dein Das House Gutschein wurde eingelöst (DH-ABCD-EFGH)");
   assert.ok(text.includes("€ 50,00 für Max"));
+});
+
+test("direct gift confirmation escapes preview text and contains no redemption details", () => {
+  const preview = voucherConfirmation({
+    locale: "de",
+    email: "gift@example.org",
+    name: base.recipientName,
+    sender: "<cat>",
+    message: base.message,
+    when: "08:00",
+    design: "summer",
+    amount: base.amount,
+  });
+  assert.match(preview.html, /&lt;cat&gt;/);
+  assert.doesNotMatch(preview.html, /<script>|session_id|gift=|voucher-qr/);
+  const gift = voucherEmail({ ...base, gift: true, sender: "Susi", design: "summer" });
+  assert.match(gift.text, /Von: Susi/);
+  assert.doesNotMatch(gift.text, /danke für deinen Gutschein-Kauf/);
 });

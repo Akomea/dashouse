@@ -20,7 +20,10 @@ export function escapeHtml(value: string) {
 const nl2br = (value: string) => escapeHtml(value).replace(/\r?\n/g, "<br>");
 
 function joinText(lines: string[]) {
-  return lines.filter((line, i, all) => line !== "" || (i > 0 && all[i - 1] !== "")).join("\n").trim();
+  return lines
+    .filter((line, i, all) => line !== "" || (i > 0 && all[i - 1] !== ""))
+    .join("\n")
+    .trim();
 }
 
 export function emailLayout({
@@ -63,6 +66,9 @@ function button(href: string, label: string) {
 }
 
 export type VoucherEmailInput = {
+  gift?: boolean;
+  sender?: string;
+  design?: string;
   locale: string;
   buyerName: string;
   code: string;
@@ -77,12 +83,69 @@ export type VoucherEmailInput = {
   unsubscribeUrl?: string;
 };
 
+function voucherPaper(design?: string) {
+  switch (design) {
+    case "classic":
+      return "#104b40";
+    case "playful":
+      return "#ffe7e6";
+    case "christmas":
+      return "#dcebe3";
+    case "valentine":
+      return "#fad2d8";
+    case "spring":
+      return "#edf6db";
+    case "summer":
+      return "#dff5f3";
+    case "autumn":
+      return "#ffecd2";
+    case "evergreen":
+      return "#e3ede1";
+    default:
+      return CARD;
+  }
+}
+
+export function voucherConfirmation(input: {
+  locale: string;
+  amount: string;
+  email: string;
+  when: string;
+  name: string;
+  sender: string;
+  message: string;
+  design: string;
+}) {
+  const de = input.locale === "de";
+  const subject = de ? "Das House · Zahlung bestätigt" : "Das House · Payment confirmed";
+  const intro = de ? `Danke für deinen Kauf über ${input.amount}.` : `Thank you for your purchase of ${input.amount}.`;
+  const note = de ? "Nur die beschenkte Person erhält den Code." : "Only the recipient receives the code.";
+  const lines = [intro, input.email, input.when, note];
+  const preview = [input.amount, input.name, input.message, input.sender].filter(Boolean);
+  const bodyHtml =
+    lines.map((line) => `<p>${escapeHtml(line)}</p>`).join("") +
+    `<div style="padding:24px;text-align:center;background:${voucherPaper(input.design)};border:1px solid #c69b59;color:${input.design === "classic" ? "#fff7df" : "#285c52"};font:18px Georgia,serif">Das House · ${de ? "Vorschau" : "Preview"}${preview.map((line) => `<p>${nl2br(line)}</p>`).join("")}</div>`;
+  return {
+    subject,
+    text: [...lines, ...preview].join("\n"),
+    html: emailLayout({ lang: input.locale, preheader: subject, bodyHtml }),
+  };
+}
+
 export function voucherEmail(input: VoucherEmailInput) {
+  const paper = voucherPaper(input.design);
+  const ink = paper === CARD ? "#ffffff" : input.design === "classic" ? "#fff7df" : "#285c52";
   const de = input.locale !== "en";
   const name = input.buyerName.trim();
   const subject = de ? `Dein Das House Gutschein (${input.amount})` : `Your Das House gift voucher (${input.amount})`;
   const greeting = de ? `Hallo${name ? ` ${name}` : ""},` : `Hi${name ? ` ${name}` : ""},`;
-  const intro = de ? "danke für deinen Gutschein-Kauf! Hier sind die Details:" : "thank you for buying a gift voucher! Here are the details:";
+  const intro = input.gift
+    ? de
+      ? "Eine Auszeit im Das House wartet auf dich!"
+      : "A visit to Das House is waiting for you!"
+    : de
+      ? "danke für deinen Gutschein-Kauf! Hier sind die Details:"
+      : "thank you for buying a gift voucher! Here are the details:";
   const redeem = de
     ? "Einfach beim Besuch im Das House (Gumpendorfer Straße 51, 1060 Wien) vorzeigen. Einmalig einlösbar. Keine Barablöse."
     : "Just show it when visiting Das House (Gumpendorfer Straße 51, 1060 Vienna). Valid for one-time use. Not exchangeable for cash.";
@@ -95,6 +158,7 @@ export function voucherEmail(input: VoucherEmailInput) {
     "",
     `${de ? "Gutscheincode" : "Voucher code"}: ${input.code}`,
     `${de ? "Wert" : "Value"}: ${input.amount}`,
+    input.sender ? `${de ? "Von" : "From"}: ${input.sender}` : "",
     input.recipientName ? `${de ? "Für" : "For"}: ${input.recipientName}` : "",
     input.message ? `${de ? "Nachricht" : "Message"}: ${input.message}` : "",
     "",
@@ -105,12 +169,13 @@ export function voucherEmail(input: VoucherEmailInput) {
     input.unsubscribeUrl ? `${unsubscribeLabel}: ${input.unsubscribeUrl}` : "",
   ]);
 
-  const card = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;background:${CARD};border-radius:16px;">
-<tr><td align="center" style="padding:32px 24px;color:#ffffff;font-family:${FONT};">
-<div style="font-size:14px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:${AMBER};">Das House</div>
+  const card = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:24px;background:${paper};border-radius:16px;">
+<tr><td align="center" style="padding:32px 24px;color:${ink};font-family:${FONT};">
+<div style="font-size:14px;font-weight:700;letter-spacing:0.2em;text-transform:uppercase;color:${input.design === "classic" ? "#f4c56f" : paper === CARD ? AMBER : ink};">Das House</div>
 <div style="margin-top:6px;font-size:18px;letter-spacing:0.05em;">${de ? "Geschenkgutschein" : "Gift voucher"}</div>
-<div style="margin-top:12px;font-size:40px;font-weight:700;color:#ffffff;">${escapeHtml(input.amount)}</div>
+<div style="margin-top:12px;font-size:40px;font-weight:700;color:${input.design === "classic" ? "#f4c56f" : ink};">${escapeHtml(input.amount)}</div>
 ${input.recipientName ? `<div style="margin-top:8px;font-size:16px;">${de ? "für" : "for"} ${escapeHtml(input.recipientName)}</div>` : ""}
+${input.sender ? `<div>${de ? "Von" : "From"} ${escapeHtml(input.sender)}</div>` : ""}
 ${input.message ? `<div style="margin-top:12px;font-size:15px;font-style:italic;opacity:0.85;">“${nl2br(input.message)}”</div>` : ""}
 <div style="margin-top:24px;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;opacity:0.8;">${de ? "Gutscheincode" : "Voucher code"}</div>
 <div style="display:inline-block;margin-top:6px;padding:10px 18px;background:#ffffff;border-radius:8px;font-family:'Courier New',monospace;font-size:24px;font-weight:700;letter-spacing:0.12em;color:${CARD};">${escapeHtml(input.code)}</div>
@@ -150,13 +215,21 @@ export type OrderEmailInput = {
 export function orderEmail(input: OrderEmailInput) {
   const de = input.locale !== "en";
   const name = input.name.trim();
-  const subject = de ? `Danke für deine Bestellung bei Das House (#${input.orderId})` : `Thanks for your Das House order (#${input.orderId})`;
+  const subject = de
+    ? `Danke für deine Bestellung bei Das House (#${input.orderId})`
+    : `Thanks for your Das House order (#${input.orderId})`;
   const greeting = de ? `Hallo${name ? ` ${name}` : ""},` : `Hi${name ? ` ${name}` : ""},`;
   const intro = de
     ? "vielen Dank für deine Bestellung! Deine Artikel werden für dich gedruckt und in den nächsten Tagen verschickt."
     : "thank you for your order! Your items are printed just for you and will ship within the next few days.";
   const labels = de
-    ? { subtotal: "Zwischensumme", shipping: "Versand", total: "Gesamt", address: "Lieferadresse:", order: "Bestellung" }
+    ? {
+        subtotal: "Zwischensumme",
+        shipping: "Versand",
+        total: "Gesamt",
+        address: "Lieferadresse:",
+        order: "Bestellung",
+      }
     : { subtotal: "Subtotal", shipping: "Shipping", total: "Total", address: "Shipping to:", order: "Order" };
 
   const text = joinText([
@@ -193,7 +266,11 @@ ${row(labels.total, input.total, true)}
   return {
     subject,
     text,
-    html: emailLayout({ lang: input.locale, preheader: `${labels.order} #${input.orderId} · ${input.total}`, bodyHtml }),
+    html: emailLayout({
+      lang: input.locale,
+      preheader: `${labels.order} #${input.orderId} · ${input.total}`,
+      bodyHtml,
+    }),
   };
 }
 
@@ -283,15 +360,24 @@ export function newsletterWelcomeEmail(input: { locale: string; unsubscribeUrl: 
   });
 }
 
-export function messageReceivedEmail(input: { locale: string; name?: string; kind: "contact" | "feedback"; message: string }) {
+export function messageReceivedEmail(input: {
+  locale: string;
+  name?: string;
+  kind: "contact" | "feedback";
+  message: string;
+}) {
   const de = input.locale !== "en";
   const feedback = input.kind === "feedback";
   const quoteLabel = de ? "Deine Nachricht:" : "Your message:";
   return simpleEmail({
     locale: input.locale,
     subject: feedback
-      ? de ? "Danke für dein Feedback — Das House" : "Thanks for your feedback — Das House"
-      : de ? "Wir haben deine Nachricht erhalten — Das House" : "We received your message — Das House",
+      ? de
+        ? "Danke für dein Feedback — Das House"
+        : "Thanks for your feedback — Das House"
+      : de
+        ? "Wir haben deine Nachricht erhalten — Das House"
+        : "We received your message — Das House",
     greeting: greet(de, input.name),
     paragraphs: feedback
       ? de
@@ -339,12 +425,20 @@ ${input.trackingUrl ? button(input.trackingUrl, trackLabel) : ""}`,
   });
 }
 
-export function voucherRedeemedEmail(input: { locale: string; buyerName: string; code: string; amount: string; recipientName?: string }) {
+export function voucherRedeemedEmail(input: {
+  locale: string;
+  buyerName: string;
+  code: string;
+  amount: string;
+  recipientName?: string;
+}) {
   const de = input.locale !== "en";
   const forWhom = input.recipientName ? (de ? ` für ${input.recipientName}` : ` for ${input.recipientName}`) : "";
   return simpleEmail({
     locale: input.locale,
-    subject: de ? `Dein Das House Gutschein wurde eingelöst (${input.code})` : `Your Das House voucher was redeemed (${input.code})`,
+    subject: de
+      ? `Dein Das House Gutschein wurde eingelöst (${input.code})`
+      : `Your Das House voucher was redeemed (${input.code})`,
     greeting: greet(de, input.buyerName),
     paragraphs: de
       ? [

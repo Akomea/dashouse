@@ -259,6 +259,60 @@ export type Dictionary = {
     close: string;
   };
   voucher: {
+    campaign: {
+      eyebrow: string;
+      holiday: string;
+      headline: string;
+      evergreen: string;
+      body: string;
+      bubble: string;
+      adoptBubble: string;
+      adoptTitle: string;
+      action: string;
+      close: string;
+      dismiss: string;
+      trigger: string;
+    };
+    gift: {
+      heading: string;
+      lead: string;
+      photo: string;
+      preview: string;
+      caption: string;
+      choose: string;
+      designs: string[];
+      custom: string;
+      range: string;
+      ideas: string[];
+      personal: string;
+      from: string;
+      example: string;
+      intro: string;
+      optional: string;
+      ideasLabel: string;
+      another: string;
+      replace: string;
+      undo: string;
+      openPreview: string;
+      closePreview: string;
+      reminder: string;
+      hint: string;
+      personalise: string;
+      occasions: string[][];
+
+      delivery: string;
+      modes: string[];
+      email: string;
+      date: string;
+      review: string;
+      balance: string;
+      faq: string;
+      questions: string[];
+      answers: string[];
+      story: string;
+      confirmed: string;
+      only: string;
+    };
     title: string;
     subtitle: string;
     amountLabel: string;
@@ -344,8 +398,10 @@ export const en: Dictionary = {
     blurb: "Every contribution helps cover food, litter and vet bills for our rescues.",
     eyebrow: "Support Us",
     heading: "Help Us Care for Our Rescues",
-    body1: "Das House is home to rescue cats waiting for their forever families. With your help we've already found loving homes for over 500 cats and dogs.",
-    body2: "Every coffee you send through Ko-fi goes straight to food, litter, vaccinations and vet bills. No amount is too small, and even one coffee makes a difference.",
+    body1:
+      "Das House is home to rescue cats waiting for their forever families. With your help we've already found loving homes for over 500 cats and dogs.",
+    body2:
+      "Every coffee you send through Ko-fi goes straight to food, litter, vaccinations and vet bills. No amount is too small, and even one coffee makes a difference.",
     panelTitle: "Support Das House on Ko-fi",
   },
   menu: {
@@ -433,7 +489,8 @@ export const en: Dictionary = {
     errorGeneric: "Something went wrong. Please try again.",
     errorUnavailable: "Some items in your cart are no longer available. Please remove them and try again.",
     successTitle: "Thank you for your order!",
-    successBody: "Your payment was received. Your items are printed just for you and will ship within the next few days. You'll receive a confirmation by email.",
+    successBody:
+      "Your payment was received. Your items are printed just for you and will ship within the next few days. You'll receive a confirmation by email.",
     inCafe: "Available in the café",
     home: "Home",
     shopOnline: "Shop online",
@@ -451,7 +508,8 @@ export const en: Dictionary = {
     taxNote: "Incl. VAT · shipping calculated at checkout",
     description: "Description",
     shippingHeading: "Shipping & delivery",
-    shippingBody: "Every item is printed just for you after you order and shipped directly to your door. We currently ship within the EU only; shipping costs and the estimated delivery time are shown in your cart before you pay.",
+    shippingBody:
+      "Every item is printed just for you after you order and shipped directly to your door. We currently ship within the EU only; shipping costs and the estimated delivery time are shown in your cart before you pay.",
     trustPrinted: "Printed on demand, just for you",
     trustSecure: "Secure checkout with Stripe",
     trustSupport: "Every purchase supports our cats",
@@ -486,8 +544,7 @@ export const en: Dictionary = {
     fieldRequired: "This field is required.",
     fieldEmail: "Please enter a valid email address.",
     fieldConsent: "Please confirm the consent checkbox.",
-    smtpMissing:
-      "Online sending isn’t set up yet. You can open your email app to send this application to Das House.",
+    smtpMissing: "Online sending isn’t set up yet. You can open your email app to send this application to Das House.",
     openMailApp: "Open email app",
     yes: "Yes",
     no: "No",
@@ -554,7 +611,8 @@ export const en: Dictionary = {
   },
   legal: {
     lastUpdated: "Last updated",
-    bindingNote: "This English version is provided for convenience. In case of any discrepancy, the German version is legally binding.",
+    bindingNote:
+      "This English version is provided for convenience. In case of any discrepancy, the German version is legally binding.",
   },
   feedback: {
     button: "Suggestions & feedback",
@@ -576,12 +634,112 @@ export const en: Dictionary = {
     close: "Close",
   },
   voucher: {
+    campaign: {
+      eyebrow: "Das House · Gift vouchers",
+      holiday: "Christmas at Das House",
+      headline: "Give a cosy afternoon with cats",
+      evergreen: "Share a little time with cats",
+      body: "Give someone coffee, feline company and time together in Vienna. Add a personal note to your voucher.",
+      bubble: "Psst … still looking for a gift?",
+      adoptBubble: "Give a visit to our cat café?",
+      adoptTitle: "Give a visit to our cat café",
+      action: "Design a voucher",
+      close: "Close offer",
+      dismiss: "Hide gift for this visit",
+      trigger: "Discover Christmas vouchers",
+    },
+    gift: {
+      heading: "Give a little time with cats.",
+      lead: "Coffee, breakfast and feline company in the heart of Vienna.",
+      photo: "Two guests with a tabby cat at a café table at Das House",
+      preview: "Your voucher",
+      caption: "Personalise · Print or forward",
+      choose: "Choose a design",
+      designs: ["Classic", "Playful", "Seasonal"],
+      custom: "Custom amount",
+      range: "Whole euros from 10 to 300",
+      ideas: [
+        "An idea for a coffee break",
+        "An idea for a leisurely breakfast",
+        "An idea for two",
+        "An idea for brunch with friends",
+        "An idea for a group visit",
+      ],
+      personal: "Make it personal",
+      from: "Who’s it from?",
+      intro: "A few words from you make this gift even more special.",
+      optional: "All personal touches are optional.",
+      ideasLabel: "Message ideas",
+      another: "Show another message",
+      replace: "Replace my message",
+      undo: "Restore my own words",
+      openPreview: "Preview voucher",
+      closePreview: "Close preview",
+      reminder: "Make it personal?",
+      hint: "Add a name or a few words of your own for free.",
+      personalise: "Personalise now",
+      occasions: [
+        [
+          "Birthday",
+          "Happy birthday! Here’s to coffee, cake and a chorus of purrs.",
+          "Wishing you a year full of joy and cosy moments with cats.",
+          "A birthday treat for you and a few furry friends.",
+        ],
+        [
+          "Love",
+          "Time with you is my favourite gift. Here’s to an afternoon together!",
+          "I love you. Let’s share our next coffee with the cats.",
+          "For my favourite person and our next little café date.",
+        ],
+        [
+          "Thank you",
+          "A little thank you for everything you do for me.",
+          "Thanks for always listening. This break is all yours!",
+          "So glad you’re in my life. The next coffee is on me!",
+        ],
+        [
+          "Christmas",
+          "Merry Christmas! Wishing you a cosy break with the cats.",
+          "For a winter afternoon with warm drinks and soft paws.",
+          "My Christmas wish is a little more time with you.",
+        ],
+        [
+          "Just because",
+          "Because you deserve a little time for yourself.",
+          "No special occasion today. I was just thinking of you!",
+          "Coffee, cats and the two of us. When are you free?",
+        ],
+      ],
+      example: "For our next afternoon with the cats …",
+      delivery: "Email delivery",
+      modes: ["Send to me", "Send as a gift now", "Send on a chosen date"],
+      email: "Recipient email",
+      date: "Send date at 08:00 Vienna time",
+      review: "Only the recipient gets the code. Check these details before paying. They cannot be changed later.",
+      balance: "Unused credit expires.",
+      faq: "Voucher questions",
+      questions: [
+        "How do I redeem my voucher?",
+        "What happens to unused credit?",
+        "Who receives the voucher?",
+        "What if I lose the email?",
+      ],
+      answers: [
+        "Show us your code at the café on your phone or on paper.",
+        "Use the voucher in one visit. Any remaining value cannot be used later or exchanged for cash.",
+        "For direct gifts only the recipient receives the code. You receive a confirmation. Choose “Send to me” to give the gift yourself.",
+        "Check your spam folder first. If the email is missing, contact us with the purchase confirmation.",
+      ],
+      story: "A gift that helps cats",
+      confirmed: "Payment confirmed",
+      only: "Only the recipient gets the code.",
+    },
     title: "Gift vouchers",
     subtitle: "Give coffee, cocktails and cat cuddles, delivered instantly.",
     amountLabel: "Choose an amount",
-    recipientLabel: "For (optional)",
+    recipientLabel: "Who’s the lucky recipient?",
     recipientPlaceholder: "Recipient's name",
-    messageLabel: "Personal message (optional)",
+    messageLabel: "Your personal message",
     messagePlaceholder: "Merry Christmas! Enjoy a cosy afternoon with the cats…",
     newsletterOptIn: "Keep me updated about events and specials at Das House (unsubscribe anytime).",
     buy: "Buy voucher – {amount}",
@@ -607,13 +765,15 @@ export const en: Dictionary = {
     cardRedeem: "Redeem at Das House · Gumpendorfer Straße 51 · 1060 Vienna",
     cardOneTime: "Valid for one-time use. Not exchangeable for cash.",
     print: "Print voucher",
-    emailNote: "We've also emailed the voucher to you (please check your spam folder). Bookmark this page to open it again.",
+    emailNote:
+      "We've also emailed the voucher to you (please check your spam folder). Bookmark this page to open it again.",
     redeemedNote: "This voucher has already been redeemed.",
     cancelledNote: "This voucher has been cancelled.",
     backHome: "Back to Das House",
     promoEyebrow: "The perfect gift",
     promoHeading: "Gift a visit to Das House",
-    promoBody: "Coffee, cocktails and velvet-pawed company. Our digital vouchers arrive instantly and every purchase helps our rescue cats.",
+    promoBody:
+      "Coffee, cocktails and velvet-pawed company. Our digital vouchers arrive instantly and every purchase helps our rescue cats.",
     promoCta: "Buy a gift voucher",
   },
   newsletter: {

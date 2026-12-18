@@ -36,9 +36,9 @@ function hasWeb3Forms() {
 function hasSmtp() {
   return Boolean(
     process.env.SMTP_HOST?.trim() &&
-      process.env.SMTP_PORT?.trim() &&
-      process.env.SMTP_USER?.trim() &&
-      process.env.SMTP_PASS?.trim()
+    process.env.SMTP_PORT?.trim() &&
+    process.env.SMTP_USER?.trim() &&
+    process.env.SMTP_PASS?.trim(),
   );
 }
 
@@ -51,6 +51,8 @@ export function isMailConfigured() {
 export function isSmtpConfigured() {
   return isMailConfigured();
 }
+
+export class PermanentMailError extends Error {}
 
 async function sendViaResend(options: MailOptions) {
   const to = toRecipients(options.to);
@@ -80,9 +82,11 @@ async function sendViaResend(options: MailOptions) {
 
   const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
   if (!res.ok) {
+    if (res.status >= 400 && res.status < 500 && ![408, 409, 429].includes(res.status))
+      throw new PermanentMailError("Mail rejected");
     throw new Error(data.message || `Resend failed (${res.status})`);
   }
-  return to;
+  return { to, id: data.id };
 }
 
 async function sendViaWeb3Forms(options: MailOptions) {
@@ -191,7 +195,7 @@ async function sendViaSmtp(options: MailOptions) {
 
 export async function sendMail(options: MailOptions) {
   if (hasResend()) {
-    return sendViaResend(options);
+    return (await sendViaResend(options)).to;
   }
   if (hasWeb3Forms()) {
     return sendViaWeb3Forms(options);
@@ -200,4 +204,23 @@ export async function sendMail(options: MailOptions) {
     return sendViaSmtp(options);
   }
   throw new Error("MAIL_NOT_CONFIGURED");
+}
+
+// Gift messages require an addressable transport with inline attachments.
+export function voucherMailReady() {
+  return hasResend() || hasSmtp();
+}
+export async function sendGiftMail(options: MailOptions) {
+  if (!options.to) throw new PermanentMailError("Missing destination");
+  if (hasResend()) return (await sendViaResend(options)).id ?? null;
+  if (hasSmtp()) {
+    try {
+      await sendViaSmtp(options);
+      return null;
+    } catch (e) {
+      if (Number((e as { responseCode?: number }).responseCode) >= 500) throw new PermanentMailError("Mail rejected");
+      throw e;
+    }
+  }
+  throw new Error("Voucher mail unavailable");
 }

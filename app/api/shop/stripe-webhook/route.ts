@@ -1,3 +1,4 @@
+import { track } from "@vercel/analytics/server";
 import { NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { fail, ok } from "@/lib/api";
@@ -12,7 +13,10 @@ export const maxDuration = 60;
 
 async function fulfill(session: Stripe.Checkout.Session, req: NextRequest) {
   if (session.metadata?.voucher_id) {
-    await fulfillVoucherSession(session, process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || req.nextUrl.origin);
+    const paid = await fulfillVoucherSession(session, process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || req.nextUrl.origin);
+    if(paid?.campaign_placement && process.env.NEXT_PUBLIC_VOUCHER_EVENTS==="true"){
+      void track("voucher_paid",{source:paid.campaign_placement+":"+paid.campaign_variant},{headers:{}}).catch(()=>{});
+    }
     return;
   }
   const orderId = Number(session.metadata?.order_id);

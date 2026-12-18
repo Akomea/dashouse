@@ -257,3 +257,35 @@ VALUES
     ('delivery_enabled', 'false', 'boolean', 'Enable delivery service'),
     ('reservations_enabled', 'true', 'boolean', 'Enable table reservations')
 ON CONFLICT (setting_key) DO NOTHING;
+ALTER TABLE gift_vouchers
+ ADD COLUMN IF NOT EXISTS design text NOT NULL DEFAULT 'legacy',
+ ADD COLUMN IF NOT EXISTS sender text NOT NULL DEFAULT '',
+ ADD COLUMN IF NOT EXISTS delivery text NOT NULL DEFAULT 'self',
+ ADD COLUMN IF NOT EXISTS recipient_email text,
+ ADD COLUMN IF NOT EXISTS send_at timestamptz,
+ ADD COLUMN IF NOT EXISTS gift_token uuid UNIQUE;
+CREATE TABLE IF NOT EXISTS voucher_mail (
+ voucher_id bigint REFERENCES gift_vouchers(id) ON DELETE CASCADE,
+ purpose text NOT NULL,
+ due_at timestamptz NOT NULL,
+ state text NOT NULL DEFAULT 'scheduled',
+ attempts integer NOT NULL DEFAULT 0,
+ generation integer NOT NULL DEFAULT 0,
+ provider_id text,
+ PRIMARY KEY(voucher_id,purpose)
+);
+CREATE INDEX IF NOT EXISTS voucher_mail_due ON voucher_mail(due_at) WHERE state IN ('scheduled','sending');
+
+ALTER TABLE gift_vouchers
+ ADD COLUMN IF NOT EXISTS campaign_placement text,
+ ADD COLUMN IF NOT EXISTS campaign_variant text,
+ ADD COLUMN IF NOT EXISTS checkout_started_at timestamptz,
+ ADD COLUMN IF NOT EXISTS paid_at timestamptz;
+CREATE TABLE IF NOT EXISTS voucher_campaign_events (
+ day date NOT NULL,
+ placement text NOT NULL,
+ variant text NOT NULL,
+ event text NOT NULL,
+ hits bigint NOT NULL DEFAULT 0,
+ PRIMARY KEY(day,placement,variant,event)
+);

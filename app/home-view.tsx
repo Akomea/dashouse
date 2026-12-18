@@ -5,6 +5,8 @@ import { GoogleReviews } from "@/components/google-reviews";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { ReservlyWidget } from "@/components/reservly-widget";
 import { SupportSection } from "@/components/support-section";
+import {GiftBox,VoucherSection} from "@/components/voucher-campaign";
+import {seasonalDesign} from "@/lib/vouchers";
 import { WalkingCat } from "@/components/walking-cat";
 import { defaultBusinessInfo, phoneTelHref, type BusinessInfo } from "@/lib/business-info";
 import type { HomeData, MenuCategory as Category, MenuItem } from "@/lib/home-data";
@@ -118,7 +120,7 @@ function getCategoryImage(cat: Category, name: string): string {
   return CATEGORY_IMAGES[name] ?? CATEGORY_IMAGE_SVG_FALLBACKS[name] ?? "/demos/burger/images/svg/burger.svg";
 }
 
-export function HomeView({ categories, menuItems, business, menuPdfUrl, supportUrl, supportMonthlyUrl }: HomeData) {
+export function HomeView({ voucherSeason,categories, menuItems, business, menuPdfUrl, supportUrl, supportMonthlyUrl }: HomeData) {
   const { locale, t } = useLanguage();
 
   useEffect(() => {
@@ -154,6 +156,7 @@ export function HomeView({ categories, menuItems, business, menuPdfUrl, supportU
 
   return (
     <>
+      <GiftBox/>
       {/* Hero - same structure as index.html #slider; animated so .slide-img::after doesn't cover background */}
       <section
         id="slider"
@@ -260,6 +263,7 @@ export function HomeView({ categories, menuItems, business, menuPdfUrl, supportU
           }}
         />
         <div className="content-wrap p-0">
+          <VoucherSection holidayAvailable={seasonalDesign(voucherSeason)==="christmas"}/>
           {/* Story */}
           <div id="story" className="page-section">
             <div className="section my-0 dark-color">

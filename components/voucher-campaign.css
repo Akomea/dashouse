@@ -1,0 +1,244 @@
+.vc-section,
+.vc-float {
+  --vc-green: #104b40;
+  --vc-gold: #b77834;
+  color: #173f37;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  text-align: left;
+}
+.vc-section {
+  background: #faf2e5 url("/vouchers/paper.svg");
+  background-blend-mode: soft-light;
+  padding: clamp(48px, 6vw, 84px) 6%;
+}
+.vc-inner {
+  margin: auto;
+  max-width: 1080px;
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 46%);
+  align-items: center;
+  gap: 7%;
+}
+.vc-section.vc-festive {
+  background: radial-gradient(ellipse at 80% 35%, #236457, transparent 53%), #0e4039;
+  color: #fff8e8;
+}
+.vc-section .vc-copy h2,
+.vc-float .vc-card h3 {
+  color: inherit !important;
+  font:
+    500 clamp(34px, 4vw, 56px)/1.08 Georgia,
+    serif !important;
+  letter-spacing: -0.025em;
+  text-transform: none;
+  margin: 12px 0 16px;
+}
+.vc-section .vc-copy p,
+.vc-card p {
+  color: inherit;
+  font-size: 17px;
+  line-height: 1.55;
+  margin: 0 0 22px;
+  max-width: 41ch;
+}
+.vc-eyebrow {
+  display: block;
+  color: #82521f;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 700;
+}
+.vc-festive .vc-eyebrow {
+  color: #ffdb99;
+}
+.vc-section .vc-link,
+.vc-card .vc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  color: white !important;
+  background: var(--vc-green);
+  padding: 13px 21px;
+  border-radius: 10px;
+  font:
+    600 16px/1.4 system-ui,
+    sans-serif;
+  text-decoration: none !important;
+}
+.vc-festive .vc-link {
+  background: #ffda91;
+  color: #143a32 !important;
+}
+.vc-link:hover {
+  filter: brightness(1.1);
+}
+.vc-sample {
+  transform: rotate(3deg);
+  filter: drop-shadow(0 14px 13px #001c192b);
+}
+.vc-sample .dh-art {
+  margin: 0;
+}
+.vc-float {
+  position: fixed;
+  z-index: 550;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: 96px;
+  height: 106px;
+}
+.vc-float button {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+}
+.vc-float .vc-trigger {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+}
+.vc-cat {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: center/contain no-repeat url("/lottie/ebiten-still.png");
+  filter: drop-shadow(0 4px 5px #06140f4d);
+}
+.vc-cat.is-playing {
+  background: none;
+}
+.vc-cat > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.vc-cat.is-playing > span {
+  visibility: visible;
+}
+.vc-float .vc-bubble {
+  position: absolute;
+  bottom: calc(100% + 15px);
+  left: 6px;
+  width: max-content;
+  max-width: min(215px, calc(100vw - 90px));
+  background: #fff9ed;
+  border-radius: 18px;
+  padding: 12px 16px;
+  box-shadow: 0 5px 22px #14272033;
+  font:
+    600 15px/1.4 system-ui,
+    sans-serif;
+  text-align: left;
+  white-space: normal;
+}
+.vc-bubble::after {
+  content: "";
+  position: absolute;
+  left: 23px;
+  bottom: -7px;
+  border: 8px solid transparent;
+  border-left-color: #fff9ed;
+  border-bottom-color: #fff9ed;
+  transform: rotate(-45deg);
+}
+.vc-float .vc-close,
+.vc-float .vc-dismiss {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font: 22px/1 system-ui;
+  background: #fffaf0;
+  color: #164a3f;
+  box-shadow: 0 2px 9px #00261b2b;
+}
+.vc-float .vc-dismiss {
+  right: -17px;
+  top: -4px;
+}
+.vc-card {
+  position: absolute;
+  bottom: calc(100% + 15px);
+  left: 4px;
+  width: min(342px, calc(100vw - 48px));
+  background: #fff9ed;
+  border: 1px solid #c9a261;
+  border-radius: 20px;
+  box-shadow: 0 10px 38px #001c1940;
+  padding: 24px;
+  max-height: calc(100dvh - 162px);
+  overflow: auto;
+}
+.vc-card .vc-eyebrow {
+  margin-right: 20px;
+  font-size: 10px;
+}
+.vc-float .vc-card h3 {
+  font-size: 30px !important;
+}
+.vc-card p {
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+.vc-card .vc-link {
+  font-size: 15px;
+  padding: 12px 15px;
+}
+.vc-float :focus-visible,
+.vc-section a:focus-visible {
+  outline: 3px solid #c27c27;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+@media (max-width: 760px) {
+  .vc-inner {
+    grid-template-columns: 100%;
+    gap: 30px;
+    text-align: center;
+  }
+  .vc-section .vc-copy p {
+    margin-inline: auto;
+  }
+  .vc-sample {
+    width: min(98%, 400px);
+    margin: auto;
+    transform: rotate(1.5deg);
+  }
+  .vc-float {
+    width: 72px;
+    height: 82px;
+  }
+  .vc-float .vc-dismiss {
+    right: -25px;
+    top: -2px;
+  }
+  .vc-card {
+    padding: 20px;
+    bottom: calc(100% + 46px);
+    max-height: calc(100dvh - 178px);
+  }
+}
+@media (max-height: 400px) {
+  .vc-float {
+    height: 62px;
+    width: 56px;
+  }
+  .vc-card {
+    bottom: calc(100% + 12px);
+    max-height: calc(100dvh - 108px);
+  }
+}
+@media print {
+  .vc-float {
+    display: none;
+  }
+}

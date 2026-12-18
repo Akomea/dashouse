@@ -1,3 +1,4 @@
+import { voucherMailReady } from "@/lib/mail";
 import { NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api";
 import { getStripe } from "@/lib/stripe";
@@ -11,6 +12,11 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return fail("Invalid voucher", 400, { code: "INVALID" });
   const input = parsed.data;
 
+  if (
+    input.delivery !== "self" &&
+    (!voucherMailReady() || !process.env.CRON_SECRET || process.env.VOUCHER_DELIVERY_ENABLED !== "true")
+  )
+    return fail("Gift delivery unavailable", 503);
   const voucher = await createPendingVoucher(input);
   const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || req.nextUrl.origin;
   const de = input.locale !== "en";
@@ -28,7 +34,7 @@ export async function POST(req: NextRequest) {
           quantity: 1,
           price_data: {
             currency: "eur",
-            unit_amount: input.amount * 100,
+            unit_amount: voucher.amount_cents,
             tax_behavior: "inclusive",
             product_data: {
               name: de ? `Das House Gutschein €${input.amount}` : `Das House gift voucher €${input.amount}`,
@@ -38,7 +44,7 @@ export async function POST(req: NextRequest) {
         },
       ],
       success_url: `${origin}/gutschein/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/gutschein`,
+      cancel_url: `${origin}/gutschein${input.campaign?"?campaign="+encodeURIComponent(input.campaign):""}`,
     });
     await setVoucherSession(voucher.id, session.id);
     return ok({ url: session.url });
