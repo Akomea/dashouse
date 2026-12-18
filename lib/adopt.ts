@@ -30,14 +30,29 @@ export const adoptFieldKeys = [
   "whichCats",
   "anythingElse",
   "consent",
-  "placeDate",
-  "signature",
 ] as const;
 
 export type AdoptFieldKey = (typeof adoptFieldKeys)[number];
 export type AdoptFieldErrors = Partial<Record<AdoptFieldKey, string>>;
 
-export const adoptSchema = z
+export const followUps: Partial<Record<AdoptFieldKey, AdoptFieldKey>> = {
+  children: "childrenAges",
+  otherAnimals: "otherAnimalsDetail",
+  balcony: "secured",
+  renting: "landlordPermission",
+  hadCats: "hadCatsDetail",
+};
+
+function omitHiddenAnswers(input: unknown) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return input;
+  const answers: Record<string, unknown> = { ...input };
+  for (const [parent, detail] of Object.entries(followUps)) {
+    if (answers[parent] !== "yes") delete answers[detail];
+  }
+  return answers;
+}
+
+const application = z
   .object({
     fullName: z.string().trim().min(1, "required").max(200),
     dateOfBirth: z.string().trim().min(1, "required").max(50),
@@ -47,15 +62,15 @@ export const adoptSchema = z
     cityPostal: z.string().trim().min(1, "required").max(200),
     householdSize: z.enum(["1", "2", "3", "4", "5+"], { required_error: "required", invalid_type_error: "required" }),
     children: z.enum(["yes", "no"], { required_error: "required", invalid_type_error: "required" }),
-    childrenAges: optionalText,
+    childrenAges: z.string().trim().max(2000).optional(),
     otherAnimals: z.enum(["yes", "no"], { required_error: "required", invalid_type_error: "required" }),
-    otherAnimalsDetail: optionalText,
+    otherAnimalsDetail: z.string().trim().max(2000).optional(),
     homeType: z.enum(["apartment", "house"], { required_error: "required", invalid_type_error: "required" }),
     livingSpace: z.string().trim().min(1, "required").max(50),
     balcony: z.enum(["yes", "no"], { required_error: "required", invalid_type_error: "required" }),
-    secured: z.enum(["yes", "no", "na"], { required_error: "required", invalid_type_error: "required" }),
+    secured: z.enum(["yes", "no"]).optional(),
     renting: z.enum(["yes", "no"], { required_error: "required", invalid_type_error: "required" }),
-    landlordPermission: z.enum(["yes", "no", "pending", ""]).optional().default(""),
+    landlordPermission: z.enum(["yes", "no", "pending"]).optional(),
     employmentStatus: z.enum(
       ["fullTime", "partTime", "selfEmployed", "student", "vocationalTraining", "notEmployed"],
       { required_error: "required", invalid_type_error: "required" }
@@ -66,7 +81,7 @@ export const adoptSchema = z
       invalid_type_error: "required",
     }),
     hadCats: z.enum(["yes", "no"], { required_error: "required", invalid_type_error: "required" }),
-    hadCatsDetail: optionalText,
+    hadCatsDetail: z.string().trim().max(2000).optional(),
     specialNeeds: z.enum(["yes", "no"], { required_error: "required", invalid_type_error: "required" }),
     whyAdopt: z.string().trim().min(1, "required").max(2000),
     whichCats: optionalText,
@@ -74,24 +89,17 @@ export const adoptSchema = z
     consent: z.literal(true, {
       errorMap: () => ({ message: "consent" }),
     }),
-    placeDate: z.string().trim().min(1, "required").max(200),
-    signature: z.string().trim().min(1, "required").max(200),
     locale: z.enum(["de", "en"]).optional().default("de"),
   })
   .superRefine((data, ctx) => {
-    if (data.children === "yes" && !data.childrenAges?.trim()) {
-      ctx.addIssue({ code: "custom", path: ["childrenAges"], message: "required" });
-    }
-    if (data.otherAnimals === "yes" && !data.otherAnimalsDetail?.trim()) {
-      ctx.addIssue({ code: "custom", path: ["otherAnimalsDetail"], message: "required" });
-    }
-    if (data.renting === "yes" && !data.landlordPermission) {
-      ctx.addIssue({ code: "custom", path: ["landlordPermission"], message: "required" });
-    }
-    if (data.hadCats === "yes" && !data.hadCatsDetail?.trim()) {
-      ctx.addIssue({ code: "custom", path: ["hadCatsDetail"], message: "required" });
+    for (const [parent, detail] of Object.entries(followUps)) {
+      if (data[parent as AdoptFieldKey] === "yes" && !data[detail]) {
+        ctx.addIssue({ code: "custom", path: [detail], message: "required" });
+      }
     }
   });
+
+export const adoptSchema = z.preprocess(omitHiddenAnswers, application);
 
 export type AdoptPayload = z.infer<typeof adoptSchema>;
 

@@ -161,6 +161,7 @@ export type Dictionary = {
     download: string;
     submit: string;
     submitting: string;
+    successTitle: string;
     success: string;
     error: string;
     outageTitle: string;
@@ -175,7 +176,6 @@ export type Dictionary = {
     openMailApp: string;
     yes: string;
     no: string;
-    notApplicable: string;
     notYet: string;
     sections: {
       personal: string;
@@ -226,8 +226,6 @@ export type Dictionary = {
       whichCats: string;
       anythingElse: string;
       consent: string;
-      placeDate: string;
-      signature: string;
     };
   };
   footer: {
@@ -529,11 +527,12 @@ export const en: Dictionary = {
     title: "Cat Adoption Application",
     subtitle: "Give a cat a loving home",
     intro:
-      "Thank you for your interest in giving a cat a loving home! Please fill out this application honestly and completely. This helps us make sure you and the cat are a good match.",
+      "Tell us about your home and daily routine. Your answers help us find a cat whose needs fit your life.",
     download: "Download PDF form",
     submit: "Submit application",
     submitting: "Sending…",
-    success: "Thank you! Your adoption application was received. We’ll be in touch soon.",
+    successTitle: "Thank you for offering a cat a home!",
+    success: "We’ve received your application. Our team will review your answers and get in touch soon to talk about the next steps.",
     error: "Something went wrong sending your application. Please try again or email us.",
     outageTitle: "We're fixing this right now",
     outageBody:
@@ -548,7 +547,6 @@ export const en: Dictionary = {
     openMailApp: "Open email app",
     yes: "Yes",
     no: "No",
-    notApplicable: "Not applicable",
     notYet: "Not yet, but I will get it",
     sections: {
       personal: "1. Personal information",
@@ -568,17 +566,17 @@ export const en: Dictionary = {
       cityPostal: "City, postal code",
       householdSize: "How many people live in your household?",
       children: "Are there children in your household?",
-      childrenAges: "If yes, how old?",
+      childrenAges: "How old are the children?",
       otherAnimals: "Are there other animals in your household?",
-      otherAnimalsDetail: "If yes, which and how many?",
+      otherAnimalsDetail: "Which animals live with you, and how many of each?",
       homeType: "Type of home",
       apartment: "Apartment",
       house: "House",
       livingSpace: "Size of living space (approx. m²)",
-      balcony: "Do you have a balcony / terrace?",
+      balcony: "Do you have a balcony or terrace?",
       secured: "Is it secured (e.g. with a cat net)?",
       renting: "Are you renting your home?",
-      landlordPermission: "If yes, do you have your landlord’s permission to keep cats?",
+      landlordPermission: "Has your landlord agreed to let you keep cats?",
       employmentStatus: "What is your employment status?",
       fullTime: "Full-time",
       partTime: "Part-time",
@@ -593,15 +591,13 @@ export const en: Dictionary = {
       hours6to8: "6–8 hours",
       moreThan8: "More than 8 hours",
       hadCats: "Have you had cats before?",
-      hadCatsDetail: "If yes, for how long and what happened to them?",
-      specialNeeds: "Do you have experience with special needs? (e.g. sick, shy, or senior cats)",
-      whyAdopt: "Why do you want to adopt a cat?",
+      hadCatsDetail: "How long did you care for them, and what happened to them?",
+      specialNeeds: "Have you cared for cats who need extra support, such as shy, sick or older cats?",
+      whyAdopt: "What makes you want to adopt a cat?",
       whichCats: "Which cat(s) are you interested in?",
       anythingElse: "Is there anything else you would like to tell us?",
       consent:
-        "I hereby confirm that all information is true and correct and I agree that my data may be stored and used as part of the adoption process.",
-      placeDate: "Place, date",
-      signature: "Signature (full name)",
+        "I confirm that my answers are accurate and agree that Das House may store and use my information for this adoption application.",
     },
   },
   footer: {

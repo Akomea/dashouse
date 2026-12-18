@@ -11,7 +11,39 @@ import { defaultBusinessInfo, phoneTelHref } from "@/lib/business-info";
 const LOGO_SRC = "/demos/burger/images/logo-hakane3.png";
 const LOGO_FALLBACK = "/demos/burger/images/das-logo.svg";
 const STICKY_SCROLL_THRESHOLD = 50;
-const XMAS_BULB_COUNT = 40;
+const BULBS_PER_DRAPE = 10;
+
+function ChristmasLights() {
+  return (
+    <div className="xmas-lights" aria-hidden="true">
+      {Array.from({ length: 6 }, (_, drape) => (
+        <div className="xmas-drape" key={drape}>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+            <path d="M0 0 Q50 200 100 0" fill="none" stroke="#24372c" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+          </svg>
+          {Array.from({ length: BULBS_PER_DRAPE }, (_, i) => {
+            const index = drape * BULBS_PER_DRAPE + i;
+            const t = (i + 0.5) / BULBS_PER_DRAPE;
+            return (
+              <span
+                key={i}
+                className="xmas-bulb"
+                style={{
+                  left: `${100 * t}%`,
+                  // Match the quadratic wire above, regardless of the drape width.
+                  top: `${400 * t * (1 - t)}%`,
+                  transform: `translateX(-50%) rotate(${(index * 13) % 23 - 11}deg)`,
+                  animationDuration: `${2400 + (index * 373) % 1800}ms`,
+                  animationDelay: `-${(index * 997) % 4100}ms`
+                }}
+              />
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function SantaHat() {
   return (
@@ -256,13 +288,7 @@ export function SiteHeader({
             </nav>
           </div>
         </div>
-        {christmas && (
-          <ul className="xmas-lights" aria-hidden="true">
-            {Array.from({ length: XMAS_BULB_COUNT }, (_, i) => (
-              <li key={i} />
-            ))}
-          </ul>
-        )}
+        {christmas && <ChristmasLights />}
       </div>
       <div className="header-wrap-clone" />
     </header>

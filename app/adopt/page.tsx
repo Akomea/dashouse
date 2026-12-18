@@ -4,6 +4,7 @@ import {GiftBox} from "@/components/voucher-campaign";
 import Link from "next/link";
 import { FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
+  followUps,
   validateAdoptPayload,
   type AdoptFieldErrors,
   type AdoptFieldKey,
@@ -45,11 +46,43 @@ const emptyForm = {
   whichCats: "",
   anythingElse: "",
   consent: false,
-  placeDate: "",
-  signature: "",
 };
 
 type FormState = typeof emptyForm;
+
+function SleepingCat() {
+  const container = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let player: import("lottie-web").AnimationItem | undefined;
+    let cancelled = false;
+    const updateMotion = () => {
+      if (motion.matches) player?.goToAndStop(0, true);
+      else player?.play();
+    };
+
+    import("lottie-web/build/player/lottie_light").then(({ default: lottie }) => {
+      if (cancelled || !container.current) return;
+      player = lottie.loadAnimation({
+        container: container.current,
+        renderer: "svg",
+        loop: true,
+        autoplay: !motion.matches,
+        path: "/lottie/sleeping-cat.json",
+      });
+      motion.addEventListener("change", updateMotion);
+    });
+
+    return () => {
+      cancelled = true;
+      motion.removeEventListener("change", updateMotion);
+      player?.destroy();
+    };
+  }, []);
+
+  return <span ref={container} className="adopt-sleeping-cat" aria-hidden="true" />;
+}
 
 function scrollToFirstError(errors: AdoptFieldErrors) {
   const first = Object.keys(errors)[0];
@@ -70,6 +103,15 @@ export default function AdoptPage() {
   const [fieldErrors, setFieldErrors] = useState<AdoptFieldErrors>({});
   const [storageDown, setStorageDown] = useState(false);
   const [supportUrl, setSupportUrl] = useState("");
+  const confirmation = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (status === "success") {
+      confirmation.current?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }, [status]);
+
   const pendingOutageScroll = useRef(false);
 
   useEffect(() => {
@@ -119,14 +161,20 @@ export default function AdoptPage() {
   const set =
     (key: keyof FormState) =>
     (value: string | boolean) => {
-      setForm((prev) => ({ ...prev, [key]: value }));
+      const hidden = value === "no" ? followUps[key] : undefined;
+      setForm((prev) => ({
+        ...prev,
+        [key]: value,
+        ...(hidden ? { [hidden]: "" } : {}),
+      }));
       setFieldErrors((prev) => {
-        if (!prev[key as AdoptFieldKey]) return prev;
+        if (!prev[key] && !(hidden && prev[hidden])) return prev;
         const next = { ...prev };
-        delete next[key as AdoptFieldKey];
+        delete next[key];
+        if (hidden) delete next[hidden];
         return next;
       });
-      if (status === "error" || status === "success") {
+      if (status === "error") {
         setStatus("idle");
         setErrorMsg("");
       }
@@ -162,7 +210,7 @@ export default function AdoptPage() {
       const res = await fetch("/api/adopt", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(clientCheck.data),
       });
       const data = await res.json().catch(() => ({}));
 
@@ -175,7 +223,7 @@ export default function AdoptPage() {
         return;
       }
 
-      if (!res.ok || data.success === false) {
+      if (!res.ok || data.success !== true) {
         if (data.code === "SAVE_FAILED" || res.status >= 500) {
           pendingOutageScroll.current = true;
           setStorageDown(true);
@@ -202,6 +250,23 @@ export default function AdoptPage() {
       setStatus("error");
       setErrorMsg(t.adopt.error);
     }
+  }
+
+  if (status === "success") {
+    return (
+      <div className="adopt-page">
+        <header className="adopt-hero adopt-confirmation">
+          <h1 ref={confirmation} tabIndex={-1}>{t.adopt.successTitle}</h1>
+          <p>{t.adopt.success}</p>
+          <div className="adopt-toolbar">
+            <Link className="adopt-btn adopt-btn-primary adopt-home" href="/">
+              <SleepingCat />
+              {t.nav.home}
+            </Link>
+          </div>
+        </header>
+      </div>
+    );
   }
 
   const err = (key: AdoptFieldKey) => fieldErrors[key];
@@ -442,26 +507,22 @@ export default function AdoptPage() {
                         label={t.adopt.no}
                       />
                     </ChoiceGroup>
-                    <ChoiceGroup legend={`${f.secured} *`} name="secured" error={err("secured")} fieldKey="secured">
-                      <Choice
-                        name="secured"
-                        checked={form.secured === "yes"}
-                        onChange={() => set("secured")("yes")}
-                        label={t.adopt.yes}
-                      />
-                      <Choice
-                        name="secured"
-                        checked={form.secured === "no"}
-                        onChange={() => set("secured")("no")}
-                        label={t.adopt.no}
-                      />
-                      <Choice
-                        name="secured"
-                        checked={form.secured === "na"}
-                        onChange={() => set("secured")("na")}
-                        label={t.adopt.notApplicable}
-                      />
-                    </ChoiceGroup>
+                    {form.balcony === "yes" && (
+                      <ChoiceGroup legend={`${f.secured} *`} name="secured" error={err("secured")} fieldKey="secured">
+                        <Choice
+                          name="secured"
+                          checked={form.secured === "yes"}
+                          onChange={() => set("secured")("yes")}
+                          label={t.adopt.yes}
+                        />
+                        <Choice
+                          name="secured"
+                          checked={form.secured === "no"}
+                          onChange={() => set("secured")("no")}
+                          label={t.adopt.no}
+                        />
+                      </ChoiceGroup>
+                    )}
                     <ChoiceGroup legend={`${f.renting} *`} name="renting" error={err("renting")} fieldKey="renting">
                       <Choice
                         name="renting"
@@ -472,10 +533,7 @@ export default function AdoptPage() {
                       <Choice
                         name="renting"
                         checked={form.renting === "no"}
-                        onChange={() => {
-                          set("renting")("no");
-                          set("landlordPermission")("");
-                        }}
+                        onChange={() => set("renting")("no")}
                         label={t.adopt.no}
                       />
                     </ChoiceGroup>
@@ -670,24 +728,6 @@ export default function AdoptPage() {
                       <label htmlFor="adopt-consent">{f.consent} *</label>
                       {err("consent") ? <p className="adopt-field-error">{err("consent")}</p> : null}
                     </div>
-                    <div className="adopt-footer-fields">
-                      <Field label={`${f.placeDate} *`} error={err("placeDate")} fieldKey="placeDate">
-                        <input
-                          type="text"
-                          aria-invalid={Boolean(err("placeDate"))}
-                          value={form.placeDate}
-                          onChange={(e) => set("placeDate")(e.target.value)}
-                        />
-                      </Field>
-                      <Field label={`${f.signature} *`} error={err("signature")} fieldKey="signature">
-                        <input
-                          type="text"
-                          aria-invalid={Boolean(err("signature"))}
-                          value={form.signature}
-                          onChange={(e) => set("signature")(e.target.value)}
-                        />
-                      </Field>
-                    </div>
                   </div>
                 </section>
               </div>
@@ -703,7 +743,6 @@ export default function AdoptPage() {
               </button>
             </div>
 
-            {status === "success" && <div className="adopt-status ok">{t.adopt.success}</div>}
             {status === "error" && (
               <div className="adopt-status err" role="alert">
                 <p>{errorMsg || t.adopt.error}</p>

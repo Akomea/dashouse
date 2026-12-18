@@ -287,7 +287,7 @@ export default function AdminAdoptionsPage() {
                   <Field label="Home type">{str(p, "homeType")}</Field>
                   <Field label="Living space">{str(p, "livingSpace")} m²</Field>
                   <Field label="Balcony / terrace">{str(p, "balcony")}</Field>
-                  <Field label="Secured (cat net)">{str(p, "secured")}</Field>
+                  {Boolean(p.secured) && <Field label="Secured (cat net)">{str(p, "secured")}</Field>}
                   <Field label="Renting">{str(p, "renting")}</Field>
                   {str(p, "renting") === "Yes" ? (
                     <Field label="Landlord permission">{str(p, "landlordPermission")}</Field>
@@ -316,8 +316,8 @@ export default function AdminAdoptionsPage() {
                 <Section title="7. Additional information">
                   <Field label="Anything else">{str(p, "anythingElse")}</Field>
                   <Field label="Consent given">{str(p, "consent")}</Field>
-                  <Field label="Place, date">{str(p, "placeDate")}</Field>
-                  <Field label="Signature">{str(p, "signature")}</Field>
+                  {Boolean(p.placeDate) && <Field label="Place, date">{str(p, "placeDate")}</Field>}
+                  {Boolean(p.signature) && <Field label="Signature">{str(p, "signature")}</Field>}
                 </Section>
               </div>
             </div>

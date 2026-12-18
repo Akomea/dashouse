@@ -12,7 +12,6 @@ function yn(locale: "de" | "en", value: string) {
   const map: Record<string, [string, string]> = {
     yes: ["Ja", "Yes"],
     no: ["Nein", "No"],
-    na: ["Nicht zutreffend", "Not applicable"],
     pending: ["Noch nicht, aber ich hole sie ein", "Not yet, but I will get it"],
     apartment: ["Wohnung", "Apartment"],
     house: ["Haus", "House"],
@@ -34,7 +33,7 @@ function yn(locale: "de" | "en", value: string) {
 
 function formatBody(data: AdoptPayload) {
   const loc = data.locale;
-  const rows: [string, string][] = [
+  const fields: [string, string | undefined][] = [
     [label(loc, "Name", "Name"), data.fullName],
     [label(loc, "Geburtsdatum", "Date of birth"), data.dateOfBirth],
     [label(loc, "Telefon", "Phone"), data.phone],
@@ -43,29 +42,28 @@ function formatBody(data: AdoptPayload) {
     [label(loc, "Stadt, PLZ", "City, postal code"), data.cityPostal],
     [label(loc, "Haushaltsgröße", "Household size"), data.householdSize],
     [label(loc, "Kinder", "Children"), yn(loc, data.children)],
-    [label(loc, "Alter der Kinder", "Children’s ages"), data.childrenAges || "—"],
+    [label(loc, "Alter der Kinder", "Children’s ages"), data.childrenAges],
     [label(loc, "Andere Tiere", "Other animals"), yn(loc, data.otherAnimals)],
-    [label(loc, "Welche Tiere", "Which animals"), data.otherAnimalsDetail || "—"],
+    [label(loc, "Welche Tiere", "Which animals"), data.otherAnimalsDetail],
     [label(loc, "Wohnform", "Home type"), yn(loc, data.homeType)],
     [label(loc, "Wohnfläche m²", "Living space m²"), data.livingSpace],
     [label(loc, "Balkon/Terrasse", "Balcony/terrace"), yn(loc, data.balcony)],
-    [label(loc, "Gesichert", "Secured"), yn(loc, data.secured)],
+    [label(loc, "Gesichert", "Secured"), data.secured && yn(loc, data.secured)],
     [label(loc, "Miete", "Renting"), yn(loc, data.renting)],
-    [label(loc, "Vermieter-Erlaubnis", "Landlord permission"), yn(loc, data.landlordPermission || "")],
+    [label(loc, "Vermieter-Erlaubnis", "Landlord permission"), data.landlordPermission && yn(loc, data.landlordPermission)],
     [label(loc, "Beschäftigung", "Employment"), yn(loc, data.employmentStatus)],
     [label(loc, "Beruf", "Profession"), data.profession || "—"],
     [label(loc, "Außer Haus", "Hours away"), yn(loc, data.hoursAway)],
     [label(loc, "Katzen zuvor", "Had cats before"), yn(loc, data.hadCats)],
-    [label(loc, "Details zu früheren Katzen", "Previous cats detail"), data.hadCatsDetail || "—"],
+    [label(loc, "Details zu früheren Katzen", "Previous cats detail"), data.hadCatsDetail],
     [label(loc, "Special needs Erfahrung", "Special needs experience"), yn(loc, data.specialNeeds)],
     [label(loc, "Motivation", "Why adopt"), data.whyAdopt],
     [label(loc, "Interessierte Katze(n)", "Cat(s) of interest"), data.whichCats || "—"],
     [label(loc, "Sonstiges", "Anything else"), data.anythingElse || "—"],
-    [label(loc, "Ort, Datum", "Place, date"), data.placeDate],
-    [label(loc, "Unterschrift", "Signature"), data.signature],
     [label(loc, "Einwilligung", "Consent"), label(loc, "Ja", "Yes")],
   ];
 
+  const rows = fields.filter((row): row is [string, string] => row[1] !== undefined);
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
   const html = `
     <h2>${label(loc, "Katzen-Adoptionsantrag", "Cat Adoption Application")}</h2>

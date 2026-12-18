@@ -30,6 +30,15 @@
   text-align: center;
 }
 
+.adopt-confirmation {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-wrap: balance;
+}
+
 .adopt-hero h1 {
   font-family: "Dosis", "Helvetica Neue", sans-serif;
   font-weight: 700;
@@ -70,6 +79,28 @@
 
 .adopt-btn:hover {
   transform: translateY(-1px);
+}
+
+.adopt-home {
+  position: relative;
+  min-width: 11rem;
+  margin-top: 4rem;
+}
+
+.adopt-sleeping-cat {
+  position: absolute;
+  pointer-events: none;
+  width: 125%;
+  aspect-ratio: 1;
+  left: 50%;
+  bottom: 100%;
+  /* The cat's resting line is 69% down the square Lottie canvas. */
+  transform: translate(-50%, 31%);
+}
+
+/* Lottie sets each layer's transform every frame. Don't ease those updates. */
+.adopt-sleeping-cat * {
+  transition: none;
 }
 
 .adopt-btn-primary {
@@ -385,19 +416,6 @@
   cursor: pointer;
 }
 
-.adopt-footer-fields {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.85rem;
-  margin-top: 0.5rem;
-}
-
-@media (min-width: 520px) {
-  .adopt-footer-fields {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 .adopt-actions {
   display: flex;
   flex-wrap: wrap;
@@ -413,11 +431,6 @@
   border-radius: 10px;
   font-weight: 600;
   font-size: 0.95rem;
-}
-
-.adopt-status.ok {
-  background: #e4f5e6;
-  color: #1d5c2e;
 }
 
 .adopt-status.err {
