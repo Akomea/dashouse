@@ -3,6 +3,7 @@
   "framework": "nextjs",
   "buildCommand": "next build",
   "crons": [
+    { "path": "/api/analytics/maintenance", "schedule": "15 5 * * *" },
     {
       "path": "/api/vouchers/deliver",
       "schedule": "0 7 * * *"

@@ -23,10 +23,9 @@ function buildDocs({ email, phone }: LegalContact): Record<"de" | "en", LegalDoc
           ],
         },
         {
-          title: "3. Reichweitenmessung mit Vercel Web Analytics",
+          title: "3. Optionale Besuchsanalyse",
           blocks: [
-            "Für Gutscheine zählen wir Aufrufe, Klicks und Interaktionen je Platzierung und Tag. Im Sitzungsspeicher des Tabs merken wir uns den zuletzt genutzten Gutscheinlink und ob die Geschenkbox ausgeblendet wurde. Bei der Bestellung speichern wir die Platzierung und Kampagnenvariante zur Auswertung bezahlter Gutscheine. Die Kampagnenstatistik enthält keine Namen, Kontaktdaten, Grußtexte, Gutscheincodes oder Angaben aus dem Adoptionsantrag.",
-            "Wir nutzen Vercel Web Analytics, um die Nutzung unserer Website in anonymisierter, aggregierter Form auszuwerten (z. B. Seitenaufrufe, Herkunftsland, Gerätetyp). Dabei werden keine Cookies gesetzt und keine Daten gespeichert, die dich persönlich identifizieren. Rechtsgrundlage ist unser berechtigtes Interesse an der Verbesserung unseres Angebots (Art. 6 Abs. 1 lit. f DSGVO).",
+            "Mit deiner Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) messen wir Seitenaufrufe, Herkunftskategorien, Sprache, Geräteklasse und Aktionen, etwa Klicks auf Reservierungen. Wir ordnen Käufe, gespeicherte Adoptionsanträge und Newsletter-Anmeldungen über interne Verweise dem Besuch zu. Die Analyse enthält keine Formularinhalte, Kontaktdaten oder Zahlungsdaten. Wir zählen Gutscheinaktionen je Platzierung und merken uns den zuletzt angeklickten Gutscheinlink im Tab. Das Cookie dh_visit endet nach 30 Minuten Inaktivität. Details werden nach 90 Tagen gelöscht, zusammengefasste Statistiken nach drei Jahren. Das Cookie dh_measure speichert deine Wahl für 180 Tage. Über die Analyse-Einstellungen in der Fußzeile kannst du deine Einwilligung jederzeit für die Zukunft widerrufen. Ohne Zustimmung funktionieren alle Angebote weiterhin.",
           ],
         },
         {
@@ -130,10 +129,9 @@ function buildDocs({ email, phone }: LegalContact): Record<"de" | "en", LegalDoc
           ],
         },
         {
-          title: "3. Audience measurement with Vercel Web Analytics",
+          title: "3. Optional site analytics",
           blocks: [
-            "We count voucher promotion views, clicks and interactions by placement and day. Tab session storage remembers the last voucher promotion clicked and whether the gift box was hidden. We store the placement and campaign variant with the order to measure paid voucher sales. Campaign metrics exclude names, contact details, messages, voucher codes and adoption form data.",
-            "We use Vercel Web Analytics to evaluate how our website is used in anonymised, aggregated form (e.g. page views, country of origin, device type). No cookies are set and no data that identifies you personally is stored. The legal basis is our legitimate interest in improving our website (Art. 6(1)(f) GDPR).",
+            "With your consent (Article 6(1)(a) GDPR), we measure page views, referral categories, language, device class and actions such as reservation clicks. We use temporary internal references to link purchases, saved applications and newsletter signups to a visit. Analytics excludes form contents, contact details and payment credentials. We count voucher interactions by placement and remember the last voucher link in the tab. The dh_visit cookie expires after 30 minutes of inactivity. We delete detailed analytics after 90 days and summary statistics after three years. The dh_measure cookie remembers your choice for 180 days. Withdraw consent for future tracking at any time under Analytics preferences in the footer. All services remain available if you decline.",
           ],
         },
         {

@@ -331,7 +331,7 @@ export function HomeView({ voucherSeason,categories, menuItems, business, menuPd
                   <div className="before-heading font-secondary color">{t.menu.cafeEyebrow}</div>
                   <h1 className="font-border display-4 ls1 fw-bold">{t.menu.heading}</h1>
                   <a
-                    href={menuPdfHref}
+                    data-menu-pdf href={menuPdfHref}
                     download
                     data-easing="easeInOutExpo"
                     className="button button-large button-rounded px-4 button-border button-light button-white fw-semibold"
@@ -465,6 +465,10 @@ export function HomeView({ voucherSeason,categories, menuItems, business, menuPd
                     <span id="business-address" className="h6 text-white ls1 fw-normal font-primary">
                       {mapAddress}
                     </span>
+                  <br />
+                    <a data-directions className="color" href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapAddress)}`} target="_blank" rel="noopener noreferrer">
+                      {locale === "en" ? "Get directions" : "Route planen"}
+                    </a>
                   </address>
                   <div className="font-secondary h5 mb-2 color">{t.contact.phone}</div>
                   <a

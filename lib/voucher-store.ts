@@ -52,6 +52,7 @@ export function ensureVoucherTable() {
 )`;
     await dbQuery`CREATE INDEX IF NOT EXISTS voucher_mail_due ON voucher_mail(due_at) WHERE state IN ('scheduled','sending')`;
     await dbQuery`ALTER TABLE gift_vouchers
+ ADD COLUMN IF NOT EXISTS campaign_archived boolean NOT NULL DEFAULT false,
  ADD COLUMN IF NOT EXISTS campaign_placement text,
  ADD COLUMN IF NOT EXISTS campaign_variant text,
  ADD COLUMN IF NOT EXISTS checkout_started_at timestamptz,
@@ -209,7 +210,7 @@ export async function fulfillVoucherSession(session: Stripe.Checkout.Session, si
   if (!activated) return null;
 
   if (session.metadata?.newsletter === "1" && email) {
-    await subscribe(email, activated.locale, "voucher").catch((error) => {
+    await subscribe(email, activated.locale, "voucher", activated.id).catch((error) => {
       console.error("voucher newsletter:", error);
       return null;
     });

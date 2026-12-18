@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { enabled } from "@/lib/analytics/server";
 import { SiteAnalytics } from "@/components/site-analytics";
 import "./globals.css";
 import { SiteLayoutWrapper } from "@/components/site-layout-wrapper";
@@ -43,9 +44,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="stretched">
         <div className="body-overlay" />
         <div id="wrapper" className="clearfix">
-          <SiteLayoutWrapper phone={business.phone} christmas={christmas} support={support}>{children}</SiteLayoutWrapper>
+          <SiteLayoutWrapper analytics={enabled()} phone={business.phone} christmas={christmas} support={support}>{children}</SiteLayoutWrapper>
         </div>
-        <SiteAnalytics />
+        <SiteAnalytics enabled={enabled()} />
       </body>
     </html>
   );

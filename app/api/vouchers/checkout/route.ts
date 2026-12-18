@@ -1,3 +1,4 @@
+import { linkOutcome, session as analyticsSession } from "@/lib/analytics/server";
 import { localized } from "@/lib/i18n/routes";
 import { directGiftDeliveryEnabled } from "@/lib/mail";
 import { NextRequest } from "next/server";
@@ -15,7 +16,8 @@ export async function POST(req: NextRequest) {
 
   if (input.delivery !== "self" && !directGiftDeliveryEnabled())
     return fail("Gift delivery unavailable", 503);
-  const voucher = await createPendingVoucher(input);
+  if (input.campaign && !(await analyticsSession()).value) input.campaign = undefined;
+  const voucher = await createPendingVoucher({ ...input, campaign: undefined });
   const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || req.nextUrl.origin;
   const de = input.locale !== "en";
 
@@ -45,6 +47,7 @@ export async function POST(req: NextRequest) {
       cancel_url: `${origin}${localized("/gutschein", input.locale === "en" ? "en" : "de")}${input.campaign?"?campaign="+encodeURIComponent(input.campaign):""}`,
     });
     await setVoucherSession(voucher.id, session.id);
+    await linkOutcome("voucher", voucher.id, undefined, input.campaign);
     return ok({ url: session.url });
   } catch (error) {
     console.error("voucher checkout:", error);

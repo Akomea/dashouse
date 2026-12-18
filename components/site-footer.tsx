@@ -4,7 +4,7 @@ import Link from "@/components/local-link";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { useT } from "@/lib/i18n/language-context";
 
-export function SiteFooter({ supportUrl = "" }: { supportUrl?: string }) {
+export function SiteFooter({ supportUrl = "", analytics }: { supportUrl?: string; analytics: boolean }) {
   const t = useT();
 
   return (
@@ -65,6 +65,10 @@ export function SiteFooter({ supportUrl = "" }: { supportUrl?: string }) {
             <nav className="footer-legal" aria-label={`${t.footer.imprint} / ${t.footer.privacy}`}>
               <Link href="/impressum">{t.footer.imprint}</Link>
               <Link href="/datenschutz">{t.footer.privacy}</Link>
+              {analytics && <button type="button" onClick={() => window.dispatchEvent(new Event("dh-preferences"))}
+                style={{color:"inherit",background:"none",border:0,textDecoration:"underline"}}>
+                {t.footer.privacy.includes("Datenschutz") ? "Analyse-Einstellungen" : "Analytics preferences"}
+              </button>}
             </nav>
           </div>
         </div>

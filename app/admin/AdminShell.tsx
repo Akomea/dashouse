@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
 const navItems: { href: string; label: string }[] = [
+  { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/dashboard", label: "Dashboard" },
   { href: "/admin/menu", label: "Menu" },
   { href: "/admin/categories", label: "Categories" },

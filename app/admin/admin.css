@@ -104,6 +104,37 @@
   padding: 1.25rem 1.5rem 2rem;
 }
 
+@media (max-width: 767px) {
+  .admin-sidebar {
+    position: static;
+    width: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    flex-direction: row;
+    align-items: center;
+    padding: 0.5rem;
+  }
+  .admin-sidebar-brand {
+    display: none;
+  }
+  .admin-sidebar-nav {
+    min-width: 0;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .admin-sidebar-nav a {
+    flex: none;
+    white-space: nowrap;
+  }
+  .admin-sidebar-logout {
+    margin: 0;
+    padding: 0 0 0 0.5rem;
+  }
+  .admin-main {
+    padding: 1rem;
+  }
+}
+
 @media (min-width: 768px) {
   .admin-main {
     margin-left: 220px;

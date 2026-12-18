@@ -87,6 +87,7 @@ export function ensureShopTables() {
         created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
         updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
       )`;
+    await dbQuery`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS checkout_started_at timestamptz, ADD COLUMN IF NOT EXISTS paid_at timestamptz`;
     await dbQuery`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS tracking_number TEXT`;
     await dbQuery`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS tracking_url TEXT`;
     await dbQuery`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS shipped_at TIMESTAMP WITH TIME ZONE`;
@@ -212,7 +213,7 @@ export async function createPendingOrder(input: QuoteInput, quote: CartQuote) {
 }
 
 export async function setOrderSession(id: number, sessionId: string) {
-  await dbQuery`UPDATE shop_orders SET stripe_session_id = ${sessionId}, updated_at = NOW() WHERE id = ${id}`;
+  await dbQuery`UPDATE shop_orders SET checkout_started_at=coalesce(checkout_started_at,now()), stripe_session_id = ${sessionId}, updated_at = NOW() WHERE id = ${id}`;
 }
 
 export async function cancelPendingOrder(id: number, reason: string) {
@@ -228,7 +229,7 @@ export async function markOrderPaid(
   await ensureShopTables();
   const [order] = (await dbQuery`
     UPDATE shop_orders SET
-      status = 'paid',
+      status = 'paid', paid_at=coalesce(paid_at,now()),
       stripe_session_id = ${details.sessionId},
       email = ${details.email},
       name = ${details.name},
@@ -236,8 +237,13 @@ export async function markOrderPaid(
       shipping_address = ${JSON.stringify(details.recipient)}::jsonb,
       total_cents = COALESCE(${details.totalCents}, total_cents),
       updated_at = NOW()
-    WHERE id = ${id} AND status = 'pending'
+    WHERE id = ${id} AND status = 'pending' AND stripe_session_id = ${details.sessionId}
+      AND total_cents = ${details.totalCents} AND upper(currency)='EUR'
     RETURNING *`) as ShopOrder[];
+  if (!order) {
+    const pending=await dbQuery`SELECT 1 FROM shop_orders WHERE id=${id} AND status='pending'`;
+    if (pending.length) throw new Error("Pending shop payment needs reconciliation");
+  }
   return order ?? null;
 }
 

@@ -1,0 +1,149 @@
+.dh-report {
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+  color: #213748;
+  max-width: 1440px;
+  margin: auto;
+}
+.dh-report header,
+.dh-report nav,
+.dh-report .filters {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dh-report header {
+  justify-content: space-between;
+}
+.dh-report h1,
+.dh-report h2 {
+  color: inherit;
+  margin: 0;
+  letter-spacing: -0.03em;
+}
+.dh-report h1 {
+  font-size: 32px;
+}
+.dh-report h2 {
+  font-size: 19px;
+}
+.dh-report small,
+.dh-report p {
+  font-size: 13px;
+  color: #546778;
+  margin: 8px 0;
+}
+.dh-report .filters {
+  align-items: flex-end;
+  margin: 22px 0;
+}
+.dh-report label {
+  font: 600 12px system-ui;
+  letter-spacing: 0;
+  text-transform: none;
+  margin: 0;
+}
+.dh-report :is(button, input, select) {
+  background: white;
+  border: 1px solid #cdd7df;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: 500 14px system-ui;
+  color: #213748;
+  min-height: 40px;
+}
+.dh-report label :is(input, select) {
+  display: block;
+  margin-top: 7px;
+}
+.dh-report button:is([aria-pressed="true"], :hover) {
+  background: #213748;
+  color: white;
+}
+.dh-report nav {
+  border-bottom: 1px solid #d9e1e5;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+.dh-report .metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.dh-report article,
+.dh-report section,
+.dh-report .notice {
+  background: white;
+  border: 1px solid #e0e6eb;
+  border-radius: 14px;
+  padding: 18px;
+  overflow: auto;
+}
+.dh-report article b {
+  display: block;
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+.dh-report section {
+  margin: 16px 0;
+}
+.dh-report .bars {
+  display: flex;
+  height: 160px;
+  gap: 1px;
+  align-items: flex-end;
+  margin-top: 18px;
+  border-bottom: 1px solid #d9e1e5;
+  background: repeating-linear-gradient(#eef2f3 0 1px, transparent 1px 40px);
+}
+.dh-report .bars span {
+  flex: 1;
+  background: #167769;
+  border-radius: 3px 3px 0 0;
+  max-width: 50px;
+}
+.dh-report .bars span:hover {
+  background: #bf691f;
+}
+.dh-report table {
+  width: 100%;
+  font-size: 14px;
+  margin: 12px 0;
+}
+.dh-report :is(th, td) {
+  text-align: right;
+  padding: 10px 7px;
+  white-space: nowrap;
+  border-bottom: 1px solid #eef2f3;
+  font-variant-numeric: tabular-nums;
+}
+.dh-report th:first-child {
+  text-align: left;
+}
+.dh-report .notice,
+.dh-report [role="alert"] {
+  background: #fff3d9;
+  color: #6d411b;
+  padding: 10px 14px;
+}
+@media (max-width: 580px) {
+  .dh-report .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .dh-report article {
+    padding: 12px;
+  }
+  .dh-report article b {
+    font-size: 20px;
+  }
+  .dh-report .filters label {
+    flex: auto;
+  }
+  .dh-report label :is(input, select) {
+    width: 100%;
+  }
+}

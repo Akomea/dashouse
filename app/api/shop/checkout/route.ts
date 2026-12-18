@@ -1,3 +1,4 @@
+import { linkOutcome } from "@/lib/analytics/server";
 import { localized } from "@/lib/i18n/routes";
 import { NextRequest } from "next/server";
 import type Stripe from "stripe";
@@ -70,6 +71,7 @@ export async function POST(req: NextRequest) {
       cancel_url: `${origin}${localized("/gift-shop/cart", input.locale === "en" ? "en" : "de")}`,
     });
     await setOrderSession(order.id, session.id);
+    await linkOutcome("shop", order.id);
     return ok({ url: session.url });
   } catch (error) {
     console.error("stripe checkout:", error);

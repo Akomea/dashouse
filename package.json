@@ -6,7 +6,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --experimental-strip-types --test lib/adopt.test.ts lib/menu-pdf-upload.test.ts lib/shop.test.ts lib/support-links.test.ts lib/vouchers.test.ts lib/email-templates.test.ts",
+    "test": "node --experimental-strip-types --test lib/adopt.test.ts lib/menu-pdf-upload.test.ts lib/shop.test.ts lib/support-links.test.ts lib/vouchers.test.ts lib/email-templates.test.ts lib/analytics/shared.test.ts",
     "db:schema": "node scripts/apply-neon-schema.mjs",
     "db:dump-supabase": "./scripts/dump-supabase.sh",
     "db:seed-neon": "./scripts/seed-neon-from-dump.sh",
@@ -15,7 +15,6 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
-    "@vercel/analytics": "^2.0.1",
     "cloudinary": "^2.5.1",
     "lottie-web": "^5.12.2",
     "next": "^15.1.4",

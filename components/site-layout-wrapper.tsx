@@ -15,11 +15,13 @@ import { emptySupportLinks, type SupportLinks } from "@/lib/support-links";
 
 export function SiteLayoutWrapper({
   children,
+  analytics,
   phone,
   christmas = false,
   support = emptySupportLinks
 }: {
   children: React.ReactNode;
+  analytics: boolean;
   phone?: string | null;
   christmas?: boolean;
   support?: SupportLinks;
@@ -36,7 +38,7 @@ export function SiteLayoutWrapper({
       <CartProvider>
         <SiteHeader phone={phone} christmas={christmas} supportUrl={support.url} />
         <ChristmasContext.Provider value={christmas}>{children}</ChristmasContext.Provider>
-        <SiteFooter supportUrl={support.url} />
+        <SiteFooter analytics={analytics} supportUrl={support.url} />
         <GotoTop />
         {pathname!=="/gutschein/success"&&<FeedbackButton />}
         {christmas && !pathname?.startsWith("/gutschein") && <ChristmasSnow />}

@@ -1,0 +1,39 @@
+.dh-consent {
+  position: fixed;
+  inset: auto auto 16px 16px;
+  width: min(410px, calc(100vw - 32px));
+  max-height: 70vh;
+  overflow: auto;
+  z-index: 100000;
+  color: #302313;
+  background: #fffaf2;
+  padding: 18px;
+  border-radius: 14px;
+  box-shadow: 0 5px 32px #0004;
+  font:
+    15px/1.45 system-ui,
+    sans-serif;
+}
+.dh-consent strong {
+  font-size: 17px;
+}
+.dh-consent p {
+  margin: 6px 0 12px;
+}
+.dh-consent a {
+  color: #773716;
+  text-decoration: underline !important;
+}
+.dh-consent div {
+  display: flex;
+  gap: 10px;
+}
+.dh-consent button {
+  flex: 1;
+  min-height: 44px;
+  background: #482919;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 600;
+}

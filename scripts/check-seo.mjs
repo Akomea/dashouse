@@ -9,6 +9,8 @@ async function read(path, cookie) {
   assert.equal(res.status, 200, path);
   return res.text();
 }
+const guide = await read("/llms.txt","de");
+assert.ok(guide.startsWith("# Das House"));
 const xml = await read("/sitemap.xml", "de");
 const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname);
 assert.equal(new Set(paths).size, paths.length);
@@ -24,6 +26,11 @@ for (const path of paths) {
   const lang = path.startsWith("/en") ? "en" : "de";
   const html = await read(path, lang === "en" ? "de" : "en");
   assert.ok(html.includes('<html lang="' + lang + '"'), path);
+  for (const [,url] of guide.matchAll(/\]\((https:\/\/dashouse\.at[^)]+)\)/g)) {
+    const link=new URL(url);
+    assert.ok(paths.includes(link.pathname),url);
+    if (link.pathname===path && link.hash) assert.ok(html.includes('id="'+link.hash.slice(1)+'"'),url);
+  }
   assert.match(html, /<title>[^<]+<\/title>/);
   assert.match(html, /<meta name="description" content="[^"]+"/);
   const links = [...html.matchAll(/<link rel="(canonical|alternate)"(?: hrefLang="([^"]+)")? href="([^"]+)"/gi)];

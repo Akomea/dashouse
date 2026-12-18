@@ -1,3 +1,4 @@
+import { linkOutcome } from "@/lib/analytics/server";
 import { fail, ok } from "@/lib/api";
 import { validateAdoptPayload, type AdoptPayload } from "@/lib/adopt";
 import { isAdoptionStorageUp, saveAdoptionApplication } from "@/lib/adoption-store";
@@ -99,6 +100,7 @@ export async function POST(req: Request) {
 
     const data = parsed.data;
     const saved = await saveAdoptionApplication(data);
+    await linkOutcome("adoption", saved.id);
 
     // Email is optional — DB save is what makes submit succeed
     let emailed = false;

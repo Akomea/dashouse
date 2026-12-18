@@ -1,3 +1,4 @@
+import { linkOutcome } from "@/lib/analytics/server";
 import { randomBytes } from "node:crypto";
 import { dbQuery } from "@/lib/db";
 import type { NewsletterSubscriber } from "@/lib/newsletter";
@@ -24,14 +25,19 @@ export function ensureNewsletterTable() {
   return ensured;
 }
 
-export async function subscribe(email: string, locale: string, source: string) {
+export async function subscribe(email: string, locale: string, source: string, voucherId?: number) {
   await ensureNewsletterTable();
   const rows = (await dbQuery`
-    INSERT INTO newsletter_subscribers (email, locale, source, unsubscribe_token)
+    WITH prior AS (SELECT id,unsubscribed_at FROM newsletter_subscribers WHERE email=${email.trim().toLowerCase()}),
+    saved AS (INSERT INTO newsletter_subscribers (email, locale, source, unsubscribe_token)
     VALUES (${email.trim().toLowerCase()}, ${locale}, ${source}, ${randomBytes(24).toString("hex")})
     ON CONFLICT (email) DO UPDATE
     SET locale = EXCLUDED.locale, consent_at = NOW(), unsubscribed_at = NULL
-    RETURNING unsubscribe_token`) as { unsubscribe_token: string }[];
+    RETURNING id,unsubscribe_token,(xmax=0) AS fresh)
+    SELECT saved.*,prior.unsubscribed_at IS NOT NULL AS renewed FROM saved LEFT JOIN prior USING(id)
+  `) as { id:number; unsubscribe_token:string; fresh:boolean; renewed:boolean }[];
+  const row=rows[0];
+  if (row?.fresh || row?.renewed) await linkOutcome(row.fresh ? "signup" : "reactivation",row.id,voucherId);
   return rows[0]?.unsubscribe_token ?? null;
 }
 

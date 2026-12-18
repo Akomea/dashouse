@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 const quickActions = [
+  { href: "/admin/analytics", title: "Analytics", desc: "Traffic, sales and conversions by source" },
   { href: "/admin/menu", title: "Add Menu Item", desc: "Add dishes, drinks, or snacks to your menu" },
   { href: "/admin/photos", title: "Upload Photos", desc: "Add images for menu items and categories" },
   { href: "/admin/categories", title: "Manage Categories", desc: "Organize your menu with categories" },
