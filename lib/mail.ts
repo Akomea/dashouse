@@ -207,8 +207,8 @@ export async function sendMail(options: MailOptions) {
 }
 
 // Gift messages require an addressable transport with inline attachments.
-export function voucherMailReady() {
-  return hasResend() || hasSmtp();
+export function directGiftDeliveryEnabled() {
+  return process.env.VOUCHER_DELIVERY_ENABLED === "true" && (hasResend() || hasSmtp());
 }
 export async function sendGiftMail(options: MailOptions) {
   if (!options.to) throw new PermanentMailError("Missing destination");

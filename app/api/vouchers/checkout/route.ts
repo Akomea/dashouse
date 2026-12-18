@@ -1,4 +1,4 @@
-import { voucherMailReady } from "@/lib/mail";
+import { directGiftDeliveryEnabled } from "@/lib/mail";
 import { NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api";
 import { getStripe } from "@/lib/stripe";
@@ -12,10 +12,7 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return fail("Invalid voucher", 400, { code: "INVALID" });
   const input = parsed.data;
 
-  if (
-    input.delivery !== "self" &&
-    (!voucherMailReady() || !process.env.CRON_SECRET || process.env.VOUCHER_DELIVERY_ENABLED !== "true")
-  )
+  if (input.delivery !== "self" && !directGiftDeliveryEnabled())
     return fail("Gift delivery unavailable", 503);
   const voucher = await createPendingVoucher(input);
   const origin = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || req.nextUrl.origin;

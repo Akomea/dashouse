@@ -2,7 +2,7 @@
 import {campaignEvent,currentSource,hideGift} from "@/lib/campaign-client";
 import {useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
-import { type Design, VOUCHER_PRESETS_EUR, formatVoucherAmount, deliveryLabel, sendAt } from "@/lib/vouchers";
+import { type Design, VOUCHER_PRESETS_EUR, formatVoucherAmount, deliveryLabel, scheduledGiftsEnabled, sendAt } from "@/lib/vouchers";
 import { Artwork, Cat } from "./artwork";
 
 export function VoucherForm({ edition, minDate, enabled }: { edition: Design; minDate: string; enabled: boolean }) {
@@ -254,7 +254,7 @@ export function VoucherForm({ edition, minDate, enabled }: { edition: Design; mi
           </fieldset>
           <fieldset>
             <legend>{c.delivery}</legend>
-            {(enabled ? ["self", "direct", "scheduled"] : ["self"]).map((m, i) => (
+            {(enabled ? ["self", "direct", ...(scheduledGiftsEnabled ? ["scheduled"] : [])] : ["self"]).map((m, i) => (
               <label className="dh-radio" key={m}>
                 <input
                   type="radio"

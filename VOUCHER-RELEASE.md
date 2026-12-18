@@ -5,19 +5,21 @@
 1. Use an isolated database, Stripe test credentials, the existing signed Stripe webhook and controlled mailboxes. Set `NEXT_PUBLIC_SITE_URL` to the staging origin. Keep production orders separate.
 2. Apply the additive voucher changes at the end of `neon/schema.sql` after the existing `gift_vouchers` table. The store also initializes these tables on first use. Existing rows default to self delivery and legacy artwork. The migration queues no emails.
 3. Configure Resend with a verified sender or the existing SMTP settings. Web3Forms cannot deliver these gifts. Use Resend when possible for provider-side duplicate protection. SMTP can send duplicates if a worker stops after acceptance but before recording it.
-4. Configure a private `CRON_SECRET` and confirm the deployment supports the minute schedule in `vercel.json`. The worker accepts authenticated GET requests to `/api/vouchers/deliver`. A scheduler must run even when new direct orders are paused. The worker handles up to ten queued messages per invocation. Larger batches or provider delays can push sends past 08:00.
-5. Set `VOUCHER_DELIVERY_ENABLED=true` in staging to test direct and scheduled delivery. Without the flag, mail configuration and scheduler secret, checkout offers only self delivery.
+4. Configure a private `CRON_SECRET` and confirm the deployment supports the daily schedule (07:00 UTC hour) in `vercel.json`. The worker accepts authenticated GET requests to `/api/vouchers/deliver`. A scheduler must run even when new direct orders are paused. The worker handles up to ten queued messages per invocation. Check for backlogs because additional messages may wait another day.
+5. Set `VOUCHER_DELIVERY_ENABLED=true` in staging to test immediate delivery to a recipient. Checkout requires this flag and Resend or SMTP for direct gifts. Verify direct checkout still works without `CRON_SECRET` and the retry endpoint returns 401 until the secret is configured.
 
 ## Acceptance checks
 
 - Run `npm test` and `npm run build`. Try both languages with keyboard navigation, zoom and a phone. Verify the café photos, menu suggestions and terms with the café before launch.
-- Buy a test voucher in each mode. Check Stripe totals, unpaid cancellation, address and date review, buyer confirmation, QR attachments and print links. Open an old voucher. Scan a printed code at the test till and verify a second redemption fails.
+- Buy a test voucher in each mode. Check Stripe totals, unpaid cancellation, address review, buyer confirmation, QR attachments and print links. Open an old voucher. Scan a printed code at the test till and verify a second redemption fails.
 - For direct gifts, check the buyer page, session response and emails contain no redeemable code or recipient link. Only the recipient receives the private print URL. Check a future gift cannot be redeemed or resent early.
-- Confirm the deployed scheduler runs and sends at 08:00 Vienna local time using a controlled test recipient. Check payment verification after the scheduled time and cancellation before dispatch. Confirm webhook retries and a simultaneous return to the success page do not duplicate emails.
-- Temporarily simulate mail failure in staging. Temporary errors retry after 5, 15, 60 and 180 minutes. A permanent rejection or exhausted retries leaves a failed job. Verify admin resend preserves the code, address and artwork. Accepted means the mail provider accepted the request. It does not confirm inbox delivery.
+- Confirm both languages hide the date option and checkout rejects scheduled requests before payment. Verify the daily worker processes a due retry for a controlled test recipient. Confirm webhook retries and a simultaneous return to the success page do not duplicate emails.
+- Temporarily simulate mail failure in staging. Temporary errors become eligible after 5, 15, 60 and 180 minutes. The next daily run processes eligible retries. A permanent rejection or exhausted retries leaves a failed job. Verify admin resend preserves the code, address and artwork. Accepted means the mail provider accepted the request. It does not confirm inbox delivery.
 - In Admin → Gift Vouchers, change the seasonal override and restore automatic mode. Previous purchases must retain their original design. Keep existing artwork IDs and renderers when adding new editions.
 
 ## Release and recovery
+
+Before switching schedules, check for active and pending scheduled gifts and arrange delivery at the promised time for any outstanding orders. Keep `scheduledGiftsEnabled` off until a frequent scheduler is available.
 
 Apply the same additive database changes first. Deploy the compatible routes, UI and worker. Confirm job execution and mail configuration before enabling the flag in production. Monitor failed emails in Gift Vouchers and overdue active orders in `voucher_mail`. Review delivery capacity before holiday peaks.
 

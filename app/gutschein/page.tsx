@@ -1,7 +1,7 @@
 import { VoucherForm } from "./voucher-form";
 import { getCachedSettings } from "@/lib/cached-reads";
 import { seasonalDesign, viennaDate } from "@/lib/vouchers";
-import { voucherMailReady } from "@/lib/mail";
+import { directGiftDeliveryEnabled } from "@/lib/mail";
 export const dynamic = "force-dynamic";
 export default async function GutscheinPage() {
   const settings = await getCachedSettings().catch(() => []);
@@ -12,9 +12,7 @@ export default async function GutscheinPage() {
     <VoucherForm
       edition={edition}
       minDate={viennaDate(tomorrow)}
-      enabled={Boolean(
-        process.env.CRON_SECRET && process.env.VOUCHER_DELIVERY_ENABLED === "true" && voucherMailReady(),
-      )}
+      enabled={directGiftDeliveryEnabled()}
     />
   );
 }

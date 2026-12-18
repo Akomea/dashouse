@@ -112,22 +112,22 @@ test("Vienna calendar rolls over locally and honours the saved override", () => 
   assert.equal(seasonalDesign("auto", instant), "christmas");
   assert.equal(seasonalDesign("summer", instant), "summer");
 });
-test("gift checkout requires a valid destination and future date only for scheduled gifts", () => {
+test("checkout allows immediate delivery but rejects scheduled gifts even with a valid date", () => {
   const valid = {
     amount: 10,
     design: "christmas",
-    delivery: "scheduled",
-    date: "2099-12-24",
+    delivery: "direct",
     email: "gift@example.org",
   };
   assert.ok(voucherCheckoutSchema.safeParse(valid).success);
+  assert.ok(voucherCheckoutSchema.safeParse({ amount: 10, delivery: "self" }).success);
   for (const edit of [
-    { date: "2020-01-01" },
-    { date: "2099-02-29" },
+    { delivery: "scheduled", date: "2099-12-24" },
+    { delivery: "scheduled" },
     { email: undefined },
     { email: "no" },
     { delivery: "self" },
-    { delivery: "direct" },
+    { date: "2099-12-24" },
     { sender: "a".repeat(121) },
     { design: "invalid" },
   ])

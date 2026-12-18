@@ -86,6 +86,9 @@ export function parseCampaign(value: unknown): CampaignSource | undefined {
   return campaignSources.find((s) => s === value);
 }
 
+// Daily retries cannot guarantee timed gifts. Keep existing orders readable.
+export const scheduledGiftsEnabled = false;
+
 export const voucherCheckoutSchema = z
   .object({
     campaign: z.preprocess(parseCampaign, z.enum(campaignSources).optional()),
@@ -101,7 +104,7 @@ export const voucherCheckoutSchema = z
     locale: z.enum(["de", "en"]).optional().default("de"),
   })
   .refine((i) => (i.delivery === "self" ? !i.email : !!i.email))
-  .refine((i) => (i.delivery === "scheduled" ? !!i.date && !!sendAt(i.date) && i.date > viennaDate() : !i.date));
+  .refine((i) => (i.delivery === "scheduled" ? scheduledGiftsEnabled && !!i.date && !!sendAt(i.date) && i.date > viennaDate() : !i.date));
 
 export type VoucherCheckoutInput = z.infer<typeof voucherCheckoutSchema>;
 
