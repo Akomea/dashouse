@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { useMemo, useState } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { isBuyable, type ShopItem } from "@/lib/shop";

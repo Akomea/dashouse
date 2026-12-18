@@ -4,7 +4,12 @@ const COOKIE_NAME = "admin_session";
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (!pathname.startsWith("/admin") || pathname === "/admin") {
+  if (!pathname.startsWith("/admin")) {
+    const headers = new Headers(req.headers);
+    headers.set("x-dh-language", pathname === "/en" || pathname.startsWith("/en/") ? "en" : "de");
+    return NextResponse.next({ request: { headers } });
+  }
+  if (pathname === "/admin") {
     return NextResponse.next();
   }
 
@@ -16,5 +21,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"]
+  matcher: ["/admin/:path*", "/", "/en/:path*", "/adopt", "/gutschein/:path*", "/gift-shop/:path*", "/impressum", "/datenschutz"]
 };

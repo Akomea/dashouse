@@ -80,3 +80,12 @@ export function phoneTelHref(phone: string): string {
   const dial = phoneDial(phone);
   return dial ? `tel:${dial}` : "";
 }
+
+// Normalise the two legacy formats stored for the Mariahilf location.
+export function cafeAddress(address: string) {
+  const raw = address.trim().replace(/\s*\n\s*/g, ", ");
+  if (/^(Austria, Vienna, )?Gumpendorfer\s*stra(?:ss|ß)e 51(, Vienna, Austria)?$/i.test(raw)) {
+    return "Gumpendorfer Straße 51, 1060 Wien";
+  }
+  return raw;
+}

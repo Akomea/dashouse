@@ -1,6 +1,7 @@
 "use client";
 
 import { ChristmasContext } from "./christmas-context";
+import { germanPath } from "@/lib/i18n/routes";
 import { usePathname } from "next/navigation";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -23,7 +24,7 @@ export function SiteLayoutWrapper({
   christmas?: boolean;
   support?: SupportLinks;
 }) {
-  const pathname = usePathname();
+  const pathname = germanPath(usePathname());
   const isAdmin = pathname?.startsWith("/admin");
 
   if (isAdmin) {

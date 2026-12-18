@@ -1,6 +1,7 @@
 "use client";
+import { localized } from "@/lib/i18n/routes";
 
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toCartLine, useCart, variantLabel } from "@/components/cart-context";
@@ -85,13 +86,13 @@ export function ProductCard({ item }: { item: ShopItem }) {
   const run = (action: Action, variant: ShopItemVariant) => {
     add(toCartLine(item, variant));
     setPicking(null);
-    if (action === "buy") router.push("/gift-shop/cart");
+    if (action === "buy") router.push(localized("/gift-shop/cart", locale));
     else openDrawer();
   };
 
   const start = (action: Action) => {
     if (item.variants.length === 1) run(action, item.variants[0]);
-    else if (item.variants.length > QUICK_PICK_MAX) router.push(href);
+    else if (item.variants.length > QUICK_PICK_MAX) router.push(localized(href, locale));
     else setPicking(action);
   };
 

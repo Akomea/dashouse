@@ -6,7 +6,7 @@ export function SiteAnalytics() {
       beforeSend={(event) => {
         const url = new URL(event.url, window.location.origin);
         // Never include payment references or gift links in analytics.
-        if (url.pathname.startsWith("/gutschein")) return { ...event, url: url.origin + url.pathname };
+        if (/^\/(?:gutschein|en\/gift-vouchers)(?:\/|$)/.test(url.pathname)) return { ...event, url: url.origin + url.pathname };
         return event;
       }}
     />

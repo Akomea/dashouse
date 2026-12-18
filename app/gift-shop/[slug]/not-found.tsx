@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { useLanguage } from "@/lib/i18n/language-context";
 
 export default function ProductNotFound() {

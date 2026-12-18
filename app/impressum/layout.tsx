@@ -1,15 +1,12 @@
-import type { Metadata } from "next";
 import "../legal.css";
+import { pageMetadata } from "@/lib/seo";
 
-const TITLE = "Impressum | Das House Katzenkaffee Wien 1060";
-const DESCRIPTION = "Impressum und Offenlegung gemäß § 5 ECG, § 14 UGB und § 25 MedienG für Das House, Gumpendorfer Straße 51, 1060 Wien.";
-
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/impressum" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/impressum", locale: "de_AT", type: "website" },
-};
+export function generateMetadata() {
+  return pageMetadata("/impressum",
+    ["Impressum | Das House Wien", "Impressum und Offenlegung für Das House, Gumpendorfer Straße 51, 1060 Wien."],
+    ["Legal notice | Das House Vienna", "Business and contact details for Das House in Vienna, Austria."],
+  );
+}
 
 export default function ImpressumLayout({ children }: { children: React.ReactNode }) {
   return children;

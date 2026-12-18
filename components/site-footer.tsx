@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { useT } from "@/lib/i18n/language-context";
 

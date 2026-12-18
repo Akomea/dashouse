@@ -1,7 +1,8 @@
 "use client";
+import { useTranslatedDraft } from "@/lib/i18n/language-context";
 
 import {GiftBox} from "@/components/voucher-campaign";
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { FormEvent, ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   followUps,
@@ -96,8 +97,8 @@ function scrollToFirstError(errors: AdoptFieldErrors) {
 export default function AdoptPage() {
   const t = useT();
   const { locale } = useLanguage();
-  const [editing,setEditing]=useState(false);
-  const [form, setForm] = useState<FormState>(emptyForm);
+  const [editing, setEditing] = useTranslatedDraft("editing", false);
+  const [form, setForm] = useTranslatedDraft<FormState>("form", emptyForm);
   const [status, setStatus] = useState<Status>("idle");
   const [errorMsg, setErrorMsg] = useState("");
   const [fieldErrors, setFieldErrors] = useState<AdoptFieldErrors>({});

@@ -1,6 +1,7 @@
 "use client";
+import { localized } from "@/lib/i18n/routes";
 
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { useContext, useEffect, useRef, useState, type RefObject } from "react";
 import { Artwork } from "@/app/gutschein/artwork";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -49,7 +50,7 @@ function useView(ref: RefObject<HTMLElement | null>, source: CampaignSource, ena
 }
 
 function VoucherLink({ source }: { source: CampaignSource }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   return (
     <Link
       className="vc-link"
@@ -59,7 +60,7 @@ function VoucherLink({ source }: { source: CampaignSource }) {
         campaignEvent(source, "click");
         if (!rememberClick(source)) {
           event.preventDefault();
-          location.assign("/gutschein?campaign=" + encodeURIComponent(source));
+          location.assign(localized("/gutschein", locale) + "?campaign=" + encodeURIComponent(source));
         }
       }}
     >

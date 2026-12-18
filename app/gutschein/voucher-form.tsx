@@ -1,4 +1,5 @@
 "use client";
+import { useTranslatedDraft } from "@/lib/i18n/language-context";
 import {campaignEvent,currentSource,hideGift} from "@/lib/campaign-client";
 import {useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
@@ -11,24 +12,24 @@ export function VoucherForm({ edition, minDate, enabled }: { edition: Design; mi
   const v = t.voucher,
     d = locale === "de",
     c = v.gift;
-  const [design, setDesign] = useState<Design>("classic");
-  const [amount, setAmount] = useState("50");
-  const [custom, setCustom] = useState(false);
-  const [recipientName, setRecipientName] = useState("");
-  const [sender, setSender] = useState("");
+  const [design, setDesign] = useTranslatedDraft<Design>("design", "classic");
+  const [amount, setAmount] = useTranslatedDraft("amount", "50");
+  const [custom, setCustom] = useTranslatedDraft("custom", false);
+  const [recipientName, setRecipientName] = useTranslatedDraft("recipientName", "");
+  const [sender, setSender] = useTranslatedDraft("sender", "");
   const preview = useRef<HTMLDialogElement>(null);
   const recipient = useRef<HTMLInputElement>(null);
-  const [occasion, setOccasion] = useState<number | null>(null);
-  const [choice, setChoice] = useState(1);
-  const [draft, setDraft] = useState("");
-  const [savedDraft, setSavedDraft] = useState("");
+  const [occasion, setOccasion] = useTranslatedDraft<number | null>("occasion", null);
+  const [choice, setChoice] = useTranslatedDraft("choice", 1);
+  const [draft, setDraft] = useTranslatedDraft("draft", "");
+  const [savedDraft, setSavedDraft] = useTranslatedDraft("savedDraft", "");
   const suggestions = occasion === null ? null : c.occasions[occasion];
   const suggestion = suggestions?.[choice] ?? "";
   const message = draft || suggestion;
   const personalised = Boolean(recipientName.trim() || sender.trim() || message.trim());
-  const [delivery, setDelivery] = useState("self");
-  const [email, setEmail] = useState("");
-  const [date, setDate] = useState("");
+  const [delivery, setDelivery] = useTranslatedDraft("delivery", "self");
+  const [email, setEmail] = useTranslatedDraft("email", "");
+  const [date, setDate] = useTranslatedDraft("date", "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const direct = delivery !== "self",

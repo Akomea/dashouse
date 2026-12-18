@@ -1,3 +1,4 @@
+import { localized } from "@/lib/i18n/routes";
 import { NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { fail, ok } from "@/lib/api";
@@ -65,8 +66,8 @@ export async function POST(req: NextRequest) {
       ],
       phone_number_collection: { enabled: true },
       automatic_tax: { enabled: isStripeTaxEnabled() },
-      success_url: `${origin}/gift-shop/success?order=${order.id}`,
-      cancel_url: `${origin}/gift-shop/cart`,
+      success_url: `${origin}${localized("/gift-shop/success", input.locale === "en" ? "en" : "de")}?order=${order.id}`,
+      cancel_url: `${origin}${localized("/gift-shop/cart", input.locale === "en" ? "en" : "de")}`,
     });
     await setOrderSession(order.id, session.id);
     return ok({ url: session.url });

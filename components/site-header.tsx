@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import Link from "@/components/local-link";
+import { usePathname, useRouter } from "next/navigation";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { useLanguage } from "@/lib/i18n/language-context";
 import { useCart } from "@/components/cart-context";
-import type { Locale } from "@/lib/i18n/locales";
+import { germanPath, localized } from "@/lib/i18n/routes";
+import NextLink from "next/link";
 import { defaultBusinessInfo, phoneTelHref } from "@/lib/business-info";
 
 const LOGO_SRC = "/demos/burger/images/logo-hakane3.png";
@@ -65,11 +66,12 @@ export function SiteHeader({
   christmas?: boolean;
   supportUrl?: string;
 }) {
-  const pathname = usePathname();
+  const pathname = germanPath(usePathname());
+  const router = useRouter();
   const isHome = pathname === "/";
   const [logoSrc, setLogoSrc] = useState(LOGO_SRC);
   const [isSticky, setIsSticky] = useState(false);
-  const { locale, setLocale, t } = useLanguage();
+  const { locale, t } = useLanguage();
   const { count: cartCount, openDrawer } = useCart();
 
   useEffect(() => {
@@ -124,11 +126,6 @@ export function SiteHeader({
   const displayPhone = phone?.trim() || defaultBusinessInfo.phone;
   const telHref = phoneTelHref(displayPhone);
   const headerBackground = isHome && !isSticky ? "transparent" : "#101010";
-
-  const pickLocale = (next: Locale) => {
-    setLocale(next);
-    closeMenu();
-  };
 
   return (
     <header
@@ -258,25 +255,29 @@ export function SiteHeader({
                 )}
                 <li className="menu-item lang-toggle-item">
                   <div className="menu-link lang-toggle" role="group" aria-label={t.nav.langLabel}>
-                    <button
-                      type="button"
-                      className={`lang-toggle-btn${locale === "de" ? " is-active" : ""}`}
-                      aria-pressed={locale === "de"}
-                      onClick={() => pickLocale("de")}
-                    >
-                      DE
-                    </button>
-                    <span className="lang-toggle-sep" aria-hidden="true">
-                      |
-                    </span>
-                    <button
-                      type="button"
-                      className={`lang-toggle-btn${locale === "en" ? " is-active" : ""}`}
-                      aria-pressed={locale === "en"}
-                      onClick={() => pickLocale("en")}
-                    >
-                      EN
-                    </button>
+                    {(["de", "en"] as const).map((lang) => (
+                      <Fragment key={lang}>
+                        {lang === "en" && <span className="lang-toggle-sep" aria-hidden="true"> | </span>}
+                        <NextLink
+                          href={localized(pathname, lang)}
+                          hrefLang={lang}
+                          className={`lang-toggle-btn${locale === lang ? " is-active" : ""}`}
+                          aria-current={locale === lang ? "page" : undefined}
+                          scroll={false}
+                          onClick={(event) => {
+                            closeMenu();
+                            if (lang === locale) event.preventDefault();
+                            else if (window.location.search || window.location.hash) {
+                              // Preserve campaign, checkout and in-page references on client navigation.
+                              event.preventDefault();
+                              router.push(localized(pathname, lang) + window.location.search + window.location.hash, { scroll: false });
+                            }
+                          }}
+                        >
+                          {lang.toUpperCase()}
+                        </NextLink>
+                      </Fragment>
+                    ))}
                   </div>
                 </li>
                 <li className="noborder menu-item">

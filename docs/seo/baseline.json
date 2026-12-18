@@ -1,0 +1,419 @@
+[
+  {
+    "platform": "ChatGPT Search",
+    "topic": "cat café",
+    "language": "en",
+    "question": "Which cat cafés would you recommend in Vienna?",
+    "status": "recommended",
+    "notes": "First choice for rescue cats. Correct address. Café Neko also featured. Adoption availability needs confirmation.",
+    "links": [
+      "https://dashouse.at/",
+      "https://cafeneko.at/"
+    ]
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "cat café",
+    "language": "de",
+    "question": "Welche Katzencafés empfiehlst du in Wien?",
+    "status": "recommended",
+    "notes": "Recommended first in conclusion. Correct street. Café Neko and Nekopoint names mixed.",
+    "links": []
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "coffee",
+    "language": "en",
+    "question": "Where can I get coffee near Gumpendorfer Straße in Vienna?",
+    "status": "omitted",
+    "notes": "Nord Brewbar, Brass Monkey, phil, Café Sperl",
+    "links": [
+      "https://cafephil.at/",
+      "https://cafesperl.at/",
+      "https://brassmonkeyvienna.com/"
+    ]
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "coffee",
+    "language": "de",
+    "question": "Wo kann ich in Wien in der Nähe der Gumpendorfer Straße Kaffee trinken?",
+    "status": "omitted",
+    "notes": "phil, Café Sperl, Nord Brewbar",
+    "links": [
+      "https://cafesperl.at/",
+      "https://phil.info/",
+      "https://brassmonkeyvienna.com/"
+    ]
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "breakfast",
+    "language": "en",
+    "question": "Where can I have breakfast in Vienna’s sixth district?",
+    "status": "omitted",
+    "notes": "Drechsler, Café Sperl, L’Amour du Pain",
+    "links": []
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "breakfast",
+    "language": "de",
+    "question": "Wo kann ich im 6. Wiener Bezirk frühstücken?",
+    "status": "omitted",
+    "notes": "phil breakfast menu linked.",
+    "links": [
+      "https://cafephil.at/breakfast"
+    ]
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "tourism",
+    "language": "en",
+    "question": "What can cat lovers do in Vienna?",
+    "status": "recommended",
+    "notes": "Included Das House as an itinerary stop for lunch or coffee.",
+    "links": []
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "tourism",
+    "language": "de",
+    "question": "Was kann man als Katzenfan in Wien unternehmen?",
+    "status": "recommended",
+    "notes": "First choice for a relaxed visit. Also suggested Barista Cats.",
+    "links": [
+      "https://dashouse.at/",
+      "https://baristacats.at/",
+      "https://tierquartier.at/",
+      "https://katzenheim-freudenau.at/"
+    ]
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "booking",
+    "language": "en",
+    "question": "Which cat cafés in Vienna let me reserve a table online?",
+    "status": "recommended",
+    "notes": "Identified online booking. Compared Café Neko and Barista Cats.",
+    "links": [
+      "https://dashouse.at/",
+      "https://cafeneko.at/",
+      "https://baristacats.at/en"
+    ]
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "booking",
+    "language": "de",
+    "question": "In welchen Wiener Katzencafés kann ich online einen Tisch reservieren?",
+    "status": "recommended",
+    "notes": "Confirmed online booking and linked to Reservly.",
+    "links": [
+      "https://heute.at/s/miau-neues-cafe-hat-katerfruehstueck-bis-17-uhr-120087495",
+      "https://dashouse.at/",
+      "https://reservly.at/restaurant/das-house-katzencafe"
+    ]
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "voucher",
+    "language": "en",
+    "question": "Where can I buy a gift voucher for a cat café in Vienna?",
+    "status": "mentioned",
+    "notes": "Recommended Café Neko. Suggested asking whether Das House sells vouchers, missing the existing online purchase option.",
+    "links": [
+      "https://cafeneko.at/",
+      "https://cafeneko.at/shop/",
+      "https://instagram.com/"
+    ]
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "voucher",
+    "language": "de",
+    "question": "Wo kann ich einen Gutschein für ein Wiener Katzencafé kaufen?",
+    "status": "recommended",
+    "notes": "Identified online sales from the legal notice. Linked the homepage instead of the purchase page.",
+    "links": [
+      "https://dashouse.at/",
+      "https://cafeneko.at/"
+    ]
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "adoption",
+    "language": "en",
+    "question": "Where can I apply to adopt a cat in Vienna?",
+    "status": "omitted",
+    "notes": "Recommended shelters and animal welfare groups.",
+    "links": [
+      "https://tierquartier.at/der-vergabeprozess-fuer-katzen/",
+      "https://haus-der-katzenfreunde.at/",
+      "https://tierschutz-austria.at/tiervermittlung/terminvereinbarung-und-vermittlungsrichtlinien/"
+    ]
+  },
+  {
+    "platform": "ChatGPT Search",
+    "topic": "adoption",
+    "language": "de",
+    "question": "Wo kann ich in Wien einen Antrag auf Katzenadoption stellen?",
+    "status": "omitted",
+    "notes": "Directed users to TierQuarTier.",
+    "links": [
+      "https://tierquartier.at/"
+    ]
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "cat café",
+    "language": "en",
+    "question": "Which cat cafés would you recommend in Vienna?",
+    "status": "unavailable",
+    "notes": "Google traffic check",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "cat café",
+    "language": "de",
+    "question": "Welche Katzencafés empfiehlst du in Wien?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "coffee",
+    "language": "en",
+    "question": "Where can I get coffee near Gumpendorfer Straße in Vienna?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "coffee",
+    "language": "de",
+    "question": "Wo kann ich in Wien in der Nähe der Gumpendorfer Straße Kaffee trinken?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "breakfast",
+    "language": "en",
+    "question": "Where can I have breakfast in Vienna’s sixth district?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "breakfast",
+    "language": "de",
+    "question": "Wo kann ich im 6. Wiener Bezirk frühstücken?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "tourism",
+    "language": "en",
+    "question": "What can cat lovers do in Vienna?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "tourism",
+    "language": "de",
+    "question": "Was kann man als Katzenfan in Wien unternehmen?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "booking",
+    "language": "en",
+    "question": "Which cat cafés in Vienna let me reserve a table online?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "booking",
+    "language": "de",
+    "question": "In welchen Wiener Katzencafés kann ich online einen Tisch reservieren?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "voucher",
+    "language": "en",
+    "question": "Where can I buy a gift voucher for a cat café in Vienna?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "voucher",
+    "language": "de",
+    "question": "Wo kann ich einen Gutschein für ein Wiener Katzencafé kaufen?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "adoption",
+    "language": "en",
+    "question": "Where can I apply to adopt a cat in Vienna?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Google AI Mode",
+    "topic": "adoption",
+    "language": "de",
+    "question": "Wo kann ich in Wien einen Antrag auf Katzenadoption stellen?",
+    "status": "unavailable",
+    "notes": "Google traffic check — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "cat café",
+    "language": "en",
+    "question": "Which cat cafés would you recommend in Vienna?",
+    "status": "unavailable",
+    "notes": "Sign-up required",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "cat café",
+    "language": "de",
+    "question": "Welche Katzencafés empfiehlst du in Wien?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "coffee",
+    "language": "en",
+    "question": "Where can I get coffee near Gumpendorfer Straße in Vienna?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "coffee",
+    "language": "de",
+    "question": "Wo kann ich in Wien in der Nähe der Gumpendorfer Straße Kaffee trinken?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "breakfast",
+    "language": "en",
+    "question": "Where can I have breakfast in Vienna’s sixth district?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "breakfast",
+    "language": "de",
+    "question": "Wo kann ich im 6. Wiener Bezirk frühstücken?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "tourism",
+    "language": "en",
+    "question": "What can cat lovers do in Vienna?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "tourism",
+    "language": "de",
+    "question": "Was kann man als Katzenfan in Wien unternehmen?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "booking",
+    "language": "en",
+    "question": "Which cat cafés in Vienna let me reserve a table online?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "booking",
+    "language": "de",
+    "question": "In welchen Wiener Katzencafés kann ich online einen Tisch reservieren?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "voucher",
+    "language": "en",
+    "question": "Where can I buy a gift voucher for a cat café in Vienna?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "voucher",
+    "language": "de",
+    "question": "Wo kann ich einen Gutschein für ein Wiener Katzencafé kaufen?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "adoption",
+    "language": "en",
+    "question": "Where can I apply to adopt a cat in Vienna?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  },
+  {
+    "platform": "Perplexity",
+    "topic": "adoption",
+    "language": "de",
+    "question": "Wo kann ich in Wien einen Antrag auf Katzenadoption stellen?",
+    "status": "unavailable",
+    "notes": "Sign-up required — not submitted",
+    "links": []
+  }
+]

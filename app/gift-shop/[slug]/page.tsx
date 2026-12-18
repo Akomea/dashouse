@@ -1,3 +1,6 @@
+import { pageMetadata, requestLocale } from "@/lib/seo";
+import { localized } from "@/lib/i18n/routes";
+import type { Locale } from "@/lib/i18n/locales";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { getActiveShopItems } from "@/lib/cached-reads";
@@ -25,31 +28,23 @@ function describe(item: ShopItem) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { item } = await findItem((await params).slug);
   if (!item) return { title: "Produkt nicht gefunden | Das House Geschenkeladen" };
-  const title = `${item.name} | Das House Geschenkeladen`;
-  const description = describe(item);
-  return {
-    title,
-    description,
-    alternates: { canonical: `/gift-shop/${productSlug(item)}` },
-    openGraph: {
-      title,
-      description,
-      url: `/gift-shop/${productSlug(item)}`,
-      images: item.image_url ? [{ url: item.image_url, alt: item.name }] : undefined,
-      locale: "de_AT",
-      type: "website",
-    },
-  };
+  const metadata = await pageMetadata(`/gift-shop/${productSlug(item)}`,
+    [item.name + " | Das House Geschenkeladen", describe(item)],
+    [item.name + " | Das House gift shop", item.name + " from Das House cat café in Vienna. View prices and product details."],
+  );
+  if (item.image_url && metadata.openGraph) metadata.openGraph.images = [{ url: item.image_url, alt: item.name }];
+  return metadata;
 }
 
-function jsonLd(item: ShopItem) {
-  const url = `${SITE_URL}/gift-shop/${productSlug(item)}`;
+function jsonLd(item: ShopItem, locale: Locale) {
+  const shop = SITE_URL + localized("/gift-shop", locale);
+  const url = shop + "/" + productSlug(item);
   const breadcrumbs = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Das House", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "Geschenkeladen", item: `${SITE_URL}/gift-shop` },
+      { "@type": "ListItem", position: 1, name: "Das House", item: SITE_URL + localized("/", locale) },
+      { "@type": "ListItem", position: 2, name: locale === "en" ? "Gift shop" : "Geschenkeladen", item: shop },
       { "@type": "ListItem", position: 3, name: item.name, item: url },
     ],
   };
@@ -58,7 +53,7 @@ function jsonLd(item: ShopItem) {
     "@context": "https://schema.org",
     "@type": "Product",
     name: item.name,
-    description: describe(item),
+    description: item.description?.trim() || (locale === "en" ? item.name + " from Das House cat café in Vienna." : describe(item)),
     image: item.image_url || undefined,
     url,
     brand: { "@type": "Brand", name: "Das House" },
@@ -83,8 +78,9 @@ export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const { item, items } = await findItem(slug);
   if (!item) notFound();
+  const locale = await requestLocale();
   const canonical = productSlug(item);
-  if (decodeURIComponent(slug) !== canonical) redirect(`/gift-shop/${canonical}`);
+  if (decodeURIComponent(slug) !== canonical) redirect(localized(`/gift-shop/${canonical}`, locale));
 
   const buyable = isBuyable(item);
   const others = items.filter((i) => i.id !== item.id);
@@ -92,7 +88,7 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <>
-      {jsonLd(item).map((data, i) => (
+      {jsonLd(item, locale).map((data, i) => (
         <script
           key={i}
           type="application/ld+json"

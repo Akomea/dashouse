@@ -1,3 +1,4 @@
+import { localized } from "@/lib/i18n/routes";
 import { directGiftDeliveryEnabled } from "@/lib/mail";
 import { NextRequest } from "next/server";
 import { fail, ok } from "@/lib/api";
@@ -40,8 +41,8 @@ export async function POST(req: NextRequest) {
           },
         },
       ],
-      success_url: `${origin}/gutschein/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${origin}/gutschein${input.campaign?"?campaign="+encodeURIComponent(input.campaign):""}`,
+      success_url: `${origin}${localized("/gutschein/success", input.locale === "en" ? "en" : "de")}?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}${localized("/gutschein", input.locale === "en" ? "en" : "de")}${input.campaign?"?campaign="+encodeURIComponent(input.campaign):""}`,
     });
     await setVoucherSession(voucher.id, session.id);
     return ok({ url: session.url });

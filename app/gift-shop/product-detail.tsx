@@ -1,6 +1,7 @@
 "use client";
+import { localized } from "@/lib/i18n/routes";
 
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toCartLine, useCart } from "@/components/cart-context";
@@ -69,7 +70,7 @@ function PurchasePanel({ item, onImage }: { item: ShopItem; onImage: (url: strin
   const buyNow = () => {
     if (!variant) return;
     add(toCartLine(item, variant, quantity));
-    router.push("/gift-shop/cart");
+    router.push(localized("/gift-shop/cart", locale));
   };
 
   const price = variant ? formatEuro(variant.price_cents, locale) : "—";

@@ -1,4 +1,6 @@
 "use client";
+import { cafeAddress } from "@/lib/business-info";
+import { localized } from "@/lib/i18n/routes";
 
 import { useEffect } from "react";
 import { GoogleReviews } from "@/components/google-reviews";
@@ -151,7 +153,7 @@ export function HomeView({ voucherSeason,categories, menuItems, business, menuPd
 
   const phone = business.phone.trim() || defaultBusinessInfo.phone;
   const bookTel = phoneTelHref(phone);
-  const mapAddress = (business.address.trim() || defaultBusinessInfo.address).replace(/\s*\n\s*/g, ", ");
+  const mapAddress = cafeAddress(business.address || defaultBusinessInfo.address);
   const menuPdfHref = menuPdfUrl || "/demos/burger/images/others/menu.pdf";
 
   return (
@@ -280,6 +282,16 @@ export function HomeView({ voucherSeason,categories, menuItems, business, menuPd
                   <div className="before-heading font-primary color">{t.story.eyebrow}</div>
                   <h1 className="font-secondary display-4 fw-bold">{t.story.heading}</h1>
                   <p className="lead">{t.story.body}</p>
+                  <p>
+                    {locale === "en"
+                      ? "Find our cat café at Gumpendorfer Straße 51 in Mariahilf, Vienna. Join us for Turkish coffee and a vegan breakfast, or plan a visit with a fellow cat lover. "
+                      : "Du findest unser Katzencafé in der Gumpendorfer Straße 51 in Wien Mariahilf. Komm auf einen türkischen Kaffee und ein veganes Frühstück vorbei oder verschenke einen gemeinsamen Besuch. "}
+                    <a className="color" href="#reservations">{t.hero.reserve}</a>
+                    {" · "}
+                    <a className="color" href={localized("/gutschein", locale)}>
+                      {locale === "en" ? "Buy a gift voucher" : "Gutschein kaufen"}
+                    </a>
+                  </p>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src="/demos/burger/images/others/das-house-owners.jpg"
@@ -303,7 +315,7 @@ export function HomeView({ voucherSeason,categories, menuItems, business, menuPd
                       </a>
                     )}
                     <a
-                      href="/adopt"
+                      href={localized("/adopt", locale)}
                       className="button button-large button-rounded px-4 button-border button-light button-white fw-semibold m-0"
                     >
                       {t.story.adoptCta}
@@ -451,21 +463,7 @@ export function HomeView({ voucherSeason,categories, menuItems, business, menuPd
                   <address className="d-block mb-5">
                     <div className="font-secondary h5 mb-2 color">{t.contact.address}</div>
                     <span id="business-address" className="h6 text-white ls1 fw-normal font-primary">
-                      {business.address.trim()
-                        ? business.address.split("\n").map((line, i) => (
-                            <span key={i}>
-                              {line}
-                              <br />
-                            </span>
-                          ))
-                        : (
-                            <>
-                              {t.contact.fallbackAddressLine1}
-                              <br />
-                              {t.contact.fallbackAddressLine2}
-                              <br />
-                            </>
-                          )}
+                      {mapAddress}
                     </span>
                   </address>
                   <div className="font-secondary h5 mb-2 color">{t.contact.phone}</div>

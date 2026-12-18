@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/local-link";
 import { useEffect, useMemo, useState } from "react";
 import { useCart } from "@/components/cart-context";
 import { useLanguage } from "@/lib/i18n/language-context";

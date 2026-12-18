@@ -2,7 +2,7 @@ import type { MenuCategory, MenuItem } from "@/lib/home-data";
 
 const SITE_URL = "https://dashouse.at";
 
-export function MenuJsonLd({ categories, items }: { categories: MenuCategory[]; items: MenuItem[] }) {
+export function MenuJsonLd({ categories, items, locale }: { locale: "de" | "en"; categories: MenuCategory[]; items: MenuItem[] }) {
   const sections = [...categories]
     .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
     .map((category) => ({
@@ -29,13 +29,14 @@ export function MenuJsonLd({ categories, items }: { categories: MenuCategory[]; 
 
   if (!sections.length) return null;
 
+  const url = SITE_URL + (locale === "en" ? "/en#menu" : "/#menu");
   const data = {
     "@context": "https://schema.org",
     "@type": "Menu",
-    "@id": `${SITE_URL}/#menu`,
-    name: "Das House Menü",
-    url: `${SITE_URL}/#menu`,
-    inLanguage: "de",
+    "@id": url,
+    name: locale === "en" ? "Das House menu" : "Das House Menü",
+    url,
+    inLanguage: locale,
     hasMenuSection: sections,
   };
 

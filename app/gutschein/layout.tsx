@@ -1,17 +1,13 @@
-import type { Metadata } from "next";
 import "../gift-shop/gift-shop.css";
 import "./gutschein.css";
+import { pageMetadata } from "@/lib/seo";
 
-const TITLE = "Gutschein verschenken | Das House Katzenkaffee Wien 1060";
-const DESCRIPTION =
-  "Digitale Geschenkgutscheine für das Das House Katzenkaffee in Wien 1060 – sofort per E-Mail, zum Ausdrucken. Kaffee, Cocktails und Katzenkuscheln verschenken.";
-
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  alternates: { canonical: "/gutschein" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/gutschein", locale: "de_AT", type: "website" },
-};
+export function generateMetadata() {
+  return pageMetadata("/gutschein",
+    ["Geschenkgutscheine für das Katzencafé | Das House Wien", "Einen digitalen Gutschein für Das House in Wien gestalten, ausdrucken oder per E-Mail verschenken."],
+    ["Cat café gift vouchers | Das House Vienna", "Personalise a digital gift voucher for a visit to Das House cat café in Vienna. Print it or send it by email."],
+  );
+}
 
 export default function GutscheinLayout({ children }: { children: React.ReactNode }) {
   return children;

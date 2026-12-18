@@ -17,7 +17,7 @@ export const de: Dictionary = {
     line1Trail: "Revier",
     line2Lead: "im",
     line2Trail: "Sechsten.",
-    lead: "Katzenkaffee & Café in Wien 1060 – Kaffee genießen in samtiger Gesellschaft.",
+    lead: "Frühstück und Kaffee mit geretteten Katzen im Katzencafé in Wien Mariahilf.",
     seeMenu: "Menü ansehen",
     reserve: "Tisch reservieren",
   },
@@ -166,7 +166,7 @@ export const de: Dictionary = {
     title: "Katzen-Adoptionsantrag",
     subtitle: "Schenke einer Katze ein liebevolles Zuhause",
     intro:
-      "Erzähl uns von deinem Zuhause und deinem Alltag. So können wir besser einschätzen, welche Katze gut zu dir passt.",
+      "Du möchtest in Wien eine Katze adoptieren? Erzähl uns von deinem Zuhause und deinem Alltag. Wir prüfen jeden Antrag und melden uns bei dir, um die nächsten Schritte zu besprechen.",
     download: "PDF-Antrag herunterladen",
     submit: "Antrag absenden",
     submitting: "Wird gesendet…",
@@ -285,7 +285,7 @@ export const de: Dictionary = {
     },
     gift: {
       heading: "Verschenke eine schnurrige Auszeit.",
-      lead: "Kaffee, Frühstück und Katzengesellschaft im Herzen Wiens.",
+      lead: "Kaufe online einen Gutschein für unser Katzencafé in Wien. Füge eine persönliche Nachricht hinzu und drucke ihn aus oder verschicke ihn per E-Mail.",
       photo: "Zwei Gäste mit einer getigerten Katze am Tisch im Das House",
       preview: "Dein Gutschein",
       caption: "Persönlich gestalten · Ausdrucken oder weiterleiten",

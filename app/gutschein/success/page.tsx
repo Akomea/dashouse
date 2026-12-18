@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/local-link";
 import QRCode from "qrcode";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";

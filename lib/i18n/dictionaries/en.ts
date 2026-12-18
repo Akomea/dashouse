@@ -379,7 +379,7 @@ export const en: Dictionary = {
     line1Trail: "spot",
     line2Lead: "in the",
     line2Trail: "Sixth.",
-    lead: "Cat café & café in Vienna 1060 – coffee in soft-pawed company.",
+    lead: "Breakfast and coffee with rescue cats in Vienna’s sixth district.",
     seeMenu: "See Menu",
     reserve: "Reserve a Table",
   },
@@ -527,7 +527,7 @@ export const en: Dictionary = {
     title: "Cat Adoption Application",
     subtitle: "Give a cat a loving home",
     intro:
-      "Tell us about your home and daily routine. Your answers help us find a cat whose needs fit your life.",
+      "Apply to adopt a rescue cat in Vienna. Our team reviews each application and contacts you about the next steps. Your answers help us find a cat whose needs fit your life.",
     download: "Download PDF form",
     submit: "Submit application",
     submitting: "Sending…",
@@ -646,7 +646,7 @@ export const en: Dictionary = {
     },
     gift: {
       heading: "Give a little time with cats.",
-      lead: "Coffee, breakfast and feline company in the heart of Vienna.",
+      lead: "Buy a digital gift voucher for our cat café in Vienna. Add a message, then print it or share it by email.",
       photo: "Two guests with a tabby cat at a café table at Das House",
       preview: "Your voucher",
       caption: "Personalise · Print or forward",
