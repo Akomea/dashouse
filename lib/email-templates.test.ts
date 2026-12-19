@@ -178,3 +178,26 @@ test("direct gift confirmation escapes preview text and contains no redemption d
   assert.match(gift.text, /Von: Susi/);
   assert.doesNotMatch(gift.text, /danke für deinen Gutschein-Kauf/);
 });
+
+test("voucher emails explain mobile redemption and mention the PDF only when attached", () => {
+  for (const locale of ["de", "en"]) {
+    const email = voucherEmail({ ...base, locale, pdfAttached: true });
+    for (const body of [email.text, email.html]) {
+      assert.match(body, /PDF/);
+      assert.match(body, locale === "de" ? /auf deinem Handy/ : /on your phone/);
+      assert.doesNotMatch(body, /ausdrucken|print voucher|printable version/i);
+    }
+    assert.doesNotMatch(voucherEmail({ ...base, locale }).text, /PDF/);
+  }
+});
+
+test("voucher emails only offer Wallet when a pass link is provided", () => {
+  assert.doesNotMatch(voucherEmail(base).html, /Apple Wallet/);
+  const walletLink = "https://dashouse.at/api/vouchers/session?format=pkpass&gift=test";
+  for (const locale of ["de", "en"]) {
+    const email = voucherEmail({ ...base, locale, walletLink });
+    assert.ok(email.text.includes(walletLink));
+    assert.ok(email.html.includes(escapeHtml(walletLink)));
+    assert.ok(email.html.includes(locale === "de" ? "Zu Apple Wallet hinzufügen" : "Add to Apple Wallet"));
+  }
+});

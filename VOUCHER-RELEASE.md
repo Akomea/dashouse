@@ -32,3 +32,21 @@ To pause new direct purchases, turn off the flag and redeploy. Keep the worker, 
 - Click the gift box link, go back and follow the homepage section link. Confirm the latter receives the sale. Attribution lasts for the browser tab session. With storage blocked, a campaign query parameter carries the source into checkout. Interactions are event counts and can include repeated clicks.
 - Set `NEXT_PUBLIC_GIFT_BOX=off` and rebuild to disable the floating cat independently. The homepage offer remains available.
 - The admin report runs independently of Vercel. To mirror campaign events, verify custom events are available for this deployment, set `NEXT_PUBLIC_VOUCHER_EVENTS=true` and rebuild. Check that only the source label accompanies each event. Use the database report for sales reconciliation.
+
+## Enable Apple Wallet
+
+1. In [Apple Developer](https://developer.apple.com/help/account/capabilities/create-wallet-identifiers-and-certificates), register a Pass Type ID for Das House vouchers. Generate an RSA certificate signing request in Keychain Access. Issue a Pass Type ID certificate for that request, download it, and install it in the same keychain.
+2. Export the certificate with its private key as a password-protected pass.p12. Download the matching [Apple WWDR intermediate](https://developer.apple.com/certificationauthority/) (currently G4). Keep all key files outside the repository.
+3. Add the three values below as server-only Vercel environment variables. These macOS commands copy one value at a time. Paste each into Vercel before running the next command. Adjust filenames as needed.
+
+```sh
+# WALLET_CERT_BASE64 — Apple-issued pass certificate
+openssl base64 -A -in pass.cer | pbcopy
+# WALLET_WWDR_BASE64 — intermediate certificate
+openssl base64 -A -in AppleWWDRCAG4.cer | pbcopy
+# WALLET_KEY_BASE64 — private key, keep secret
+openssl pkcs12 -in pass.p12 -nocerts -nodes | openssl pkey | openssl base64 -A | pbcopy
+```
+
+4. Clear the clipboard after pasting the key. Redeploy. The server reads the team and pass identifiers from the certificate. Missing or invalid credentials hide the links. Renew before certificate expiry and keep the same pass identifier.
+5. Test on an iPhone with a staging purchase. Open the email and success page in Safari, add the pass and confirm both links reference the same card. Check the amount, name, QR and printed code. Test a direct gift and confirm only the recipient can save it. Redeem once and verify a second attempt fails. New downloads are blocked after redemption or cancellation. Saved passes are static, so staff must still check each code in the admin system.

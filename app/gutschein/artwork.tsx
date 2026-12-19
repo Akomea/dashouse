@@ -117,6 +117,7 @@ export function Artwork({
               {locale === "de" ? "Von" : "From"} {sender.trim()}
             </div>
           )}
+          {code && <div className="dh-ticket-code">{code}</div>}
         </div>
         <div className="dh-stub">
           <strong>{amount ? formatVoucherAmount(amount, locale) : "—"}</strong>
@@ -124,7 +125,6 @@ export function Artwork({
       </div>
       {code && (
         <>
-          <div className="voucher-card-code">{code}</div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {qr && <img className="voucher-card-qr" src={qr} alt={code} />}
           <small>

@@ -76,7 +76,8 @@ export type VoucherEmailInput = {
   amount: string;
   recipientName?: string;
   message?: string;
-  /** Printable success page */
+  pdfAttached?: boolean;
+  walletLink?: string;
   link: string;
   /** Content-ID of an attached QR PNG; omitted → no QR image */
   qrCid?: string;
@@ -119,7 +120,7 @@ export function voucherConfirmation(input: {
   const de = input.locale === "de";
   const subject = de ? "Das House · Zahlung bestätigt" : "Das House · Payment confirmed";
   const intro = de ? `Danke für deinen Kauf über ${input.amount}.` : `Thank you for your purchase of ${input.amount}.`;
-  const note = de ? "Nur die beschenkte Person erhält den Code." : "Only the recipient receives the code.";
+  const note = de ? "Nur die beschenkte Person erhält das PDF und den Gutscheincode." : "Only the recipient receives the PDF and voucher code.";
   const lines = [intro, input.email, input.when, note];
   const preview = [input.amount, input.name, input.message, input.sender].filter(Boolean);
   const bodyHtml =
@@ -133,6 +134,7 @@ export function voucherConfirmation(input: {
 }
 
 export function voucherEmail(input: VoucherEmailInput) {
+  const walletLabel = input.locale === "de" ? "Zu Apple Wallet hinzufügen" : "Add to Apple Wallet";
   const paper = voucherPaper(input.design);
   const ink = paper === CARD ? "#ffffff" : input.design === "classic" ? "#fff7df" : "#285c52";
   const de = input.locale !== "en";
@@ -146,9 +148,10 @@ export function voucherEmail(input: VoucherEmailInput) {
     : de
       ? "danke für deinen Gutschein-Kauf! Hier sind die Details:"
       : "thank you for buying a gift voucher! Here are the details:";
+  const attachment = de ? "Dein Gutschein ist als PDF angehängt." : "Your voucher is attached as a PDF.";
   const redeem = de
-    ? "Einfach beim Besuch im Das House (Gumpendorfer Straße 51, 1060 Wien) vorzeigen. Einmalig einlösbar. Keine Barablöse."
-    : "Just show it when visiting Das House (Gumpendorfer Straße 51, 1060 Vienna). Valid for one-time use. Not exchangeable for cash.";
+    ? "Zeig uns im Das House (Gumpendorfer Straße 51, 1060 Wien) einfach den Gutscheincode auf deinem Handy. Einmalig einlösbar. Keine Barablöse."
+    : "Show our team the voucher code on your phone at Das House (Gumpendorfer Straße 51, 1060 Vienna). Valid for one-time use. Not exchangeable for cash.";
   const unsubscribeLabel = de ? "Newsletter abbestellen" : "Unsubscribe from the newsletter";
 
   const text = joinText([
@@ -162,7 +165,9 @@ export function voucherEmail(input: VoucherEmailInput) {
     input.recipientName ? `${de ? "Für" : "For"}: ${input.recipientName}` : "",
     input.message ? `${de ? "Nachricht" : "Message"}: ${input.message}` : "",
     "",
-    de ? `Zum Ausdrucken: ${input.link}` : `Printable version: ${input.link}`,
+    input.pdfAttached ? attachment : "",
+    de ? `Gutschein öffnen: ${input.link}` : `View voucher: ${input.link}`,
+    input.walletLink ? `${walletLabel}: ${input.walletLink}` : "",
     "",
     redeem,
     "",
@@ -185,8 +190,10 @@ ${input.qrCid ? `<div style="margin-top:20px;"><img src="cid:${escapeHtml(input.
 
   const bodyHtml = `<p style="margin:0 0 12px;">${escapeHtml(greeting)}</p>
 <p style="margin:0;">${escapeHtml(intro)}</p>
+${input.pdfAttached ? `<p>${attachment}</p>` : ""}
 ${card}
-${button(input.link, de ? "Gutschein ausdrucken" : "Print voucher")}`;
+${button(input.link, de ? "Gutschein öffnen" : "View voucher")}
+${input.walletLink ? button(input.walletLink, walletLabel) : ""}`;
 
   const footerHtml = input.unsubscribeUrl
     ? `<a href="${escapeHtml(input.unsubscribeUrl)}" style="color:${MUTED};">${escapeHtml(unsubscribeLabel)}</a>`

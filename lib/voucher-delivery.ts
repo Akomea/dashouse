@@ -1,3 +1,5 @@
+import { canSaveVoucher, walletSigner } from "./voucher-wallet";
+import { voucherPdf } from "./voucher-pdf";
 import QRCode from "qrcode";
 import { dbQuery } from "./db";
 import { voucherConfirmation, voucherEmail } from "./email-templates";
@@ -42,12 +44,19 @@ async function send(job: Job, origin: string) {
     message: job.message,
     link: origin + "/gutschein/success?" + query,
     qrCid: "voucher-qr",
+    pdfAttached: true,
+    walletLink: canSaveVoucher(job, direct) && walletSigner()
+      ? origin + "/api/vouchers/session?format=pkpass&" + query
+      : undefined,
   });
   return sendGiftMail({
     ...email,
     to: direct ? job.recipient_email! : job.buyer_email,
     idempotencyKey,
-    attachments: [{ filename: "voucher.png", content: qr, contentId: "voucher-qr" }],
+    attachments: [
+      { filename: "voucher.png", content: qr, contentId: "voucher-qr" },
+      { filename: job.locale === "en" ? "Das-House-Voucher.pdf" : "Das-House-Gutschein.pdf", content: await voucherPdf(job, qr) },
+    ],
   });
 }
 

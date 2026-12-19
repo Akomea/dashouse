@@ -285,10 +285,10 @@ export const de: Dictionary = {
     },
     gift: {
       heading: "Verschenke eine schnurrige Auszeit.",
-      lead: "Kaufe online einen Gutschein für unser Katzencafé in Wien. Füge eine persönliche Nachricht hinzu und drucke ihn aus oder verschicke ihn per E-Mail.",
+      lead: "Verschenke einen Besuch in unserem Katzencafé in Wien. Wähle ein Design und füge eine persönliche Nachricht hinzu. Wir schicken den Gutschein als PDF per E-Mail.",
       photo: "Zwei Gäste mit einer getigerten Katze am Tisch im Das House",
       preview: "Dein Gutschein",
-      caption: "Persönlich gestalten · Ausdrucken oder weiterleiten",
+      caption: "Im Café einfach den Code auf dem Handy zeigen",
       choose: "Design wählen",
       designs: ["Klassisch", "Verspielt", "Saisonal"],
       custom: "Wunschbetrag",
@@ -351,7 +351,7 @@ export const de: Dictionary = {
       email: "E-Mail der beschenkten Person",
       date: "Versanddatum um 08:00 Uhr Wiener Zeit",
       review:
-        "Nur die beschenkte Person erhält den Code. Bitte prüfe die Angaben vor dem Kauf. Änderungen sind danach nicht möglich.",
+        "Nur die beschenkte Person erhält das PDF und den Gutscheincode. Bitte prüfe die Angaben vor dem Kauf. Änderungen sind danach nicht möglich.",
       balance: "Restbeträge verfallen.",
       faq: "Fragen zum Gutschein",
       questions: [
@@ -361,14 +361,14 @@ export const de: Dictionary = {
         "Was passiert, wenn ich die E-Mail verliere?",
       ],
       answers: [
-        "Zeig uns den Code im Café auf deinem Handy oder ausgedruckt.",
+        "Öffne die E-Mail oder das angehängte PDF auf deinem Handy und zeig unserem Team im Café den Gutscheincode.",
         "Der Gutschein gilt für einen Besuch. Ein Restbetrag kann weder später genutzt noch bar ausgezahlt werden.",
-        "Beim Direktversand erhält nur die beschenkte Person den Code. Du bekommst eine Bestätigung. Wenn du den Gutschein selbst überreichen möchtest, wähle „An mich senden“.",
+        "Mit „An mich senden“ bekommst du das PDF und den Gutscheincode selbst. Bei „Sofort verschenken“ erhält nur die beschenkte Person das PDF und den Code. Du bekommst eine separate Zahlungsbestätigung.",
         "Prüfe zuerst deinen Spamordner. Wenn du die E-Mail nicht findest, melde dich mit der Kaufbestätigung bei uns.",
       ],
       story: "Ein Geschenk, das Gutes tut.",
       confirmed: "Zahlung bestätigt",
-      only: "Nur die beschenkte Person erhält den Code.",
+      only: "Wir schicken das PDF und den Gutscheincode direkt an die beschenkte Person. Du bekommst eine separate Zahlungsbestätigung.",
     },
     title: "Gutscheine",
     subtitle: "Verschenke Kaffee, Cocktails und Katzenkuscheln, sofort erhältlich.",
@@ -385,7 +385,7 @@ export const de: Dictionary = {
     howSteps: [
       "Betrag wählen und eine persönliche Nachricht hinzufügen.",
       "Sicher mit Karte, Apple Pay oder Google Pay bezahlen.",
-      "Dein Gutschein erscheint sofort – ausdrucken oder weiterleiten.",
+      "Wir schicken den Gutschein als PDF an die gewählte E-Mail-Adresse.",
       "Code im Das House vorzeigen – gültig für Speisen, Getränke und deinen Katzencafé-Besuch.",
     ],
     terms: "Einmalig einlösbar im Das House, Gumpendorfer Straße 51, 1060 Wien. Keine Barablöse.",
@@ -402,7 +402,7 @@ export const de: Dictionary = {
     cardOneTime: "Einmalig einlösbar. Keine Barablöse.",
     print: "Gutschein drucken",
     emailNote:
-      "Wir haben dir den Gutschein auch per E-Mail geschickt (bitte auch den Spam-Ordner prüfen). Speichere diese Seite, um ihn erneut zu öffnen.",
+      "Du findest den Gutschein als PDF im E-Mail-Anhang. Schau auch im Spamordner nach. Zeig uns im Café einfach den Code auf deinem Handy.",
     redeemedNote: "Dieser Gutschein wurde bereits eingelöst.",
     cancelledNote: "Dieser Gutschein wurde storniert.",
     backHome: "Zurück zum Das House",

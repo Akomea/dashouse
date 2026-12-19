@@ -16,6 +16,7 @@ type VoucherView = {
   recipient_email?: string;
   send_at?: string | null;
   code?: string;
+  wallet?: boolean;
   amount_cents?: number;
   recipient_name?: string;
   message?: string;
@@ -139,6 +140,15 @@ function VoucherSuccess({ gift, sessionId }: { gift: string | null; sessionId: s
                     </div>
                   )}
                   <div className="d-flex flex-wrap justify-content-center gap-2 mt-4">
+                    {voucher.wallet && voucher.code && (
+                      <a
+                        className="btn btn-dark d-inline-flex align-items-center"
+                        style={{ padding: "14px 22px" }}
+                        href={`/api/vouchers/session?format=pkpass&${gift ? "gift" : "session_id"}=${encodeURIComponent(sessionId)}`}
+                      >
+                        {locale === "de" ? "Zu Apple Wallet hinzufügen" : "Add to Apple Wallet"}
+                      </a>
+                    )}
                     {voucher.code && (
                       <button
                         type="button"

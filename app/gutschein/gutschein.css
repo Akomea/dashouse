@@ -419,9 +419,6 @@ body:has(.dh-gifts) .support-pill {
   .dh-options button {
     font-size: 13px;
   }
-  .dh-issued .voucher-card-code {
-    font-size: 16px;
-  }
 }
 @media print {
   body:has(.voucher-card) :is(header, footer, .gift-shop-header, .feedback-button, #gotoTop) {

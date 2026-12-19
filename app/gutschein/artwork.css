@@ -131,6 +131,28 @@
   min-width: 0;
   padding: 20px 18px;
 }
+.dh-issued .dh-ticket-main {
+  padding-bottom: 58px;
+}
+.dh-ticket-code {
+  position: absolute;
+  bottom: 20px;
+  left: calc(var(--split) / 2);
+  transform: translateX(-50%);
+  padding: 5px clamp(7px, 2.5cqw, 12px);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: 5px;
+  background: rgb(0 30 25 / 2%);
+  color: color-mix(in srgb, var(--accent) 50%, #132522);
+  font: 600 clamp(11px, 3cqw, 12px)/1.2 ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  user-select: all;
+}
+.dh-classic .dh-ticket-code {
+  color: var(--accent);
+  background: rgb(0 30 25 / 10%);
+}
 .dh-art .dh-cat {
   width: 42%;
   max-width: 145px;
