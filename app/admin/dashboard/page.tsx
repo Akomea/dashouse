@@ -2,78 +2,54 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { navigation } from "../navigation";
 
-const quickActions = [
-  { href: "/admin/analytics", title: "Analytics", desc: "Traffic, sales and conversions by source" },
-  { href: "/admin/menu", title: "Add Menu Item", desc: "Add dishes, drinks, or snacks to your menu" },
-  { href: "/admin/photos", title: "Upload Photos", desc: "Add images for menu items and categories" },
-  { href: "/admin/categories", title: "Manage Categories", desc: "Organize your menu with categories" },
-  { href: "/admin/gift-shop", title: "Gift Shop Manager", desc: "Manage merchandise and products" },
-  { href: "/admin/orders", title: "Shop Orders", desc: "Online gift shop orders and Printful fulfillment" },
-  { href: "/admin/adoptions", title: "Adoption Applications", desc: "Review cat adoption form submissions" },
-  { href: "/admin/feedback", title: "Feedback", desc: "Suggestions, feedback and issues from visitors" },
-  { href: "/admin/business-info", title: "Business Information", desc: "Update contact and operating hours" },
-  { href: "/admin/settings", title: "Settings", desc: "Site settings and configuration" }
+const metrics = [
+  { label: "Active menu items", url: "/api/menu-items?is_active=1", icon: "book-open" },
+  { label: "Active categories", url: "/api/categories?is_active=1", icon: "layers" },
+  { label: "Photos", url: "/api/photos", icon: "image" }
 ];
 
-export default function AdminDashboardPage() {
-  const [stats, setStats] = useState({ menu: 0, photos: 0, categories: 0 });
-  const [loading, setLoading] = useState(true);
+function Metric({ label, url, icon }: typeof metrics[number]) {
+  const [count, setCount] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    Promise.all([
-      fetch("/api/menu-items?is_active=1").then((r) => r.json()),
-      fetch("/api/photos").then((r) => r.json()),
-      fetch("/api/categories?is_active=1").then((r) => r.json())
-    ])
-      .then(([menuRes, photosRes, categoriesRes]) => {
-        setStats({
-          menu: menuRes?.data?.length ?? 0,
-          photos: photosRes?.data?.length ?? 0,
-          categories: categoriesRes?.data?.length ?? 0
-        });
+    const controller = new AbortController();
+    fetch(url, { signal: controller.signal })
+      .then(async response => {
+        const result = await response.json();
+        if (!response.ok || !Array.isArray(result.data)) throw new Error();
+        setCount(result.data.length);
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, [url]);
 
   return (
+    <div className="admin-card admin-stat-card">
+      <i aria-hidden="true" className={`icon-line-${icon}`} />
+      <div>{label}<strong role="status">{failed ? "Unavailable" : count ?? "…"}</strong></div>
+    </div>
+  );
+}
+
+export default function AdminDashboardPage() {
+  return (
     <>
-      <div className="admin-page-header">
-        <h2>Dashboard</h2>
-      </div>
-
+      <div className="admin-page-header"><h2>Dashboard</h2></div>
       <div className="admin-stats-grid">
-        <div className="admin-stat-card">
-          <h3>{loading ? "…" : stats.menu}</h3>
-          <p>Menu Items</p>
-        </div>
-        <div className="admin-stat-card">
-          <h3>{loading ? "…" : stats.photos}</h3>
-          <p>Photos</p>
-        </div>
-        <div className="admin-stat-card">
-          <h3>{loading ? "…" : stats.categories}</h3>
-          <p>Categories</p>
-        </div>
+        {metrics.map(metric => <Metric key={metric.url} {...metric} />)}
       </div>
-
-      <h3 style={{ marginBottom: "1rem" }}>Quick Actions</h3>
+      <h3 className="admin-shortcuts-title">Quick links</h3>
       <div className="admin-quick-actions">
-        {quickActions.map(({ href, title, desc }) => (
-          <div key={href} className="admin-quick-card">
-            <h4 style={{ margin: "0 0 0.25rem" }}>{title}</h4>
-            <p style={{ margin: 0, fontSize: "0.9rem", color: "#6c757d" }}>{desc}</p>
-            <Link href={href}>
-              Open
-            </Link>
-          </div>
+        {navigation.flatMap(group => group.items).filter(item => item.slug !== "dashboard").map(({ slug, label, description, icon }) => (
+          <Link key={slug} href={`/admin/${slug}`} className="admin-quick-card">
+            <i aria-hidden="true" className={`icon-line-${icon}`} />
+            <span><strong>{label}</strong>{description}</span>
+            <i aria-hidden="true" className="icon-line-arrow-right" />
+          </Link>
         ))}
-      </div>
-
-      <div className="admin-card" style={{ marginTop: "1.5rem" }}>
-        <h5 style={{ margin: "0 0 0.5rem" }}>Recent Activity</h5>
-        <p style={{ margin: 0, color: "#6c757d" }}>No recent activity</p>
       </div>
     </>
   );

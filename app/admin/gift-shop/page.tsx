@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminDialog } from "../AdminDialog";
+
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { formatEuro } from "@/lib/shop";
 
@@ -28,6 +30,7 @@ export default function AdminGiftShopPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [syncing, setSyncing] = useState(false);
 
+  const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
     const [res1, res2] = await Promise.all([
       fetch("/api/gift-shop?is_active=1"),
@@ -41,7 +44,7 @@ export default function AdminGiftShopPage() {
   }, []);
 
   useEffect(() => {
-    load().catch(() => setAlert({ type: "danger", message: "Failed to load" }));
+    load().catch(() => setAlert({ type: "danger", message: "Failed to load" })).finally(() => setLoading(false));
   }, [load]);
 
   function showAlert(type: "success" | "danger", message: string) {
@@ -51,7 +54,8 @@ export default function AdminGiftShopPage() {
 
   async function create(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
+    const formElement = e.currentTarget;
+    const form = new FormData(formElement);
     const file = form.get("file");
     let image_url = "";
     if (file instanceof File && file.size > 0) {
@@ -77,7 +81,7 @@ export default function AdminGiftShopPage() {
       return;
     }
     showAlert("success", "Item added.");
-    e.currentTarget.reset();
+    formElement.reset();
     setAddOpen(false);
     load();
   }
@@ -182,7 +186,7 @@ export default function AdminGiftShopPage() {
         </div>
       </div>
 
-      {alert && <div className={`admin-alert admin-alert-${alert.type}`}>{alert.message}</div>}
+      {alert && <div role="status" className={`admin-alert admin-alert-${alert.type}`}>{alert.message}</div>}
 
       <p style={{ color: "#6c757d", marginTop: 0 }}>
         Printful products are designed and priced in your Printful dashboard, then imported with “Sync from Printful”.
@@ -218,77 +222,66 @@ export default function AdminGiftShopPage() {
           </div>
         ))}
       </div>
-      {items.length === 0 && (
+      {loading && <div className="admin-card" role="status">Loading gift shop…</div>}
+      {!loading && alert?.type !== "danger" && items.length === 0 && (
         <div className="admin-card">
           <p style={{ margin: 0, color: "#6c757d" }}>No items yet.</p>
         </div>
       )}
 
       {addOpen && (
-        <div className="admin-modal-backdrop" onClick={() => setAddOpen(false)}>
-          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-modal-header">
-              <h3>Add Gift Item</h3>
-              <button type="button" className="admin-modal-close" onClick={() => setAddOpen(false)} aria-label="Close">×</button>
+        <AdminDialog error={alert?.type === "danger" ? alert.message : undefined} title="Add Gift Item" onDismiss={() => setAddOpen(false)}>
+          <form onSubmit={create}>
+            <div className="admin-modal-body">
+              <div className="admin-form-group">
+                <label htmlFor="gift-shop-name">Name *</label>
+                <input id="gift-shop-name" name="name" required placeholder="Name" />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="gift-shop-description">Description</label>
+                <textarea id="gift-shop-description" name="description" rows={2} placeholder="Description" />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="gift-shop-file">Image *</label>
+                <input id="gift-shop-file" name="file" type="file" accept="image/*" required />
+              </div>
             </div>
-            <form onSubmit={create}>
-              <div className="admin-modal-body">
-                <div className="admin-form-group">
-                  <label>Name *</label>
-                  <input name="name" required placeholder="Name" />
-                </div>
-                <div className="admin-form-group">
-                  <label>Description</label>
-                  <textarea name="description" rows={2} placeholder="Description" />
-                </div>
-                <div className="admin-form-group">
-                  <label>Image *</label>
-                  <input name="file" type="file" accept="image/*" required />
-                </div>
-              </div>
-              <div className="admin-modal-footer">
-                <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setAddOpen(false)}>Cancel</button>
-                <button type="submit" className="admin-btn admin-btn-primary">Save</button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="admin-modal-footer">
+              <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setAddOpen(false)}>Cancel</button>
+              <button type="submit" className="admin-btn admin-btn-primary">Save</button>
+            </div>
+          </form>
+        </AdminDialog>
       )}
 
       {editModal && (
-        <div className="admin-modal-backdrop" onClick={() => setEditModal(null)}>
-          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-modal-header">
-              <h3>Edit Gift Item</h3>
-              <button type="button" className="admin-modal-close" onClick={() => setEditModal(null)} aria-label="Close">×</button>
-            </div>
-            <form onSubmit={updateItem}>
-              <div className="admin-modal-body">
-                <div className="admin-form-group">
-                  <label>Name *</label>
-                  <input name="name" defaultValue={editModal.name} required readOnly={editModal.source === "printful"} />
-                  {editModal.source === "printful" && (
-                    <small style={{ color: "#6c757d" }}>Name, image and prices are managed in Printful.</small>
-                  )}
-                </div>
-                <div className="admin-form-group">
-                  <label>Description</label>
-                  <textarea name="description" rows={2} defaultValue={editModal.description ?? ""} />
-                </div>
-                {editModal.source !== "printful" && (
-                  <div className="admin-form-group">
-                    <label>New image (optional)</label>
-                    <input name="image" type="file" accept="image/*" />
-                  </div>
+        <AdminDialog error={alert?.type === "danger" ? alert.message : undefined} title="Edit Gift Item" onDismiss={() => setEditModal(null)}>
+          <form onSubmit={updateItem}>
+            <div className="admin-modal-body">
+              <div className="admin-form-group">
+                <label htmlFor="gift-shop-name">Name *</label>
+                <input id="gift-shop-name" name="name" defaultValue={editModal.name} required readOnly={editModal.source === "printful"} />
+                {editModal.source === "printful" && (
+                  <small style={{ color: "#6c757d" }}>Name, image and prices are managed in Printful.</small>
                 )}
               </div>
-              <div className="admin-modal-footer">
-                <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditModal(null)}>Cancel</button>
-                <button type="submit" className="admin-btn admin-btn-primary">Update</button>
+              <div className="admin-form-group">
+                <label htmlFor="gift-shop-description">Description</label>
+                <textarea id="gift-shop-description" name="description" rows={2} defaultValue={editModal.description ?? ""} />
               </div>
-            </form>
-          </div>
-        </div>
+              {editModal.source !== "printful" && (
+                <div className="admin-form-group">
+                  <label htmlFor="gift-shop-image">New image (optional)</label>
+                  <input id="gift-shop-image" name="image" type="file" accept="image/*" />
+                </div>
+              )}
+            </div>
+            <div className="admin-modal-footer">
+              <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditModal(null)}>Cancel</button>
+              <button type="submit" className="admin-btn admin-btn-primary">Update</button>
+            </div>
+          </form>
+        </AdminDialog>
       )}
     </>
   );

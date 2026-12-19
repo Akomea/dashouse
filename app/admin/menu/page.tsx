@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminDialog } from "../AdminDialog";
+
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type MenuItem = {
@@ -32,6 +34,7 @@ export default function AdminMenuPage() {
   const [editModal, setEditModal] = useState<MenuItem | null>(null);
   const [addOpen, setAddOpen] = useState(false);
 
+  const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
     const [itemsRes1, itemsRes2, categoriesRes] = await Promise.all([
       fetch("/api/menu-items?is_active=1"),
@@ -48,7 +51,7 @@ export default function AdminMenuPage() {
   }, []);
 
   useEffect(() => {
-    load().catch(() => setAlert({ type: "danger", message: "Failed to load data" }));
+    load().catch(() => setAlert({ type: "danger", message: "Failed to load data" })).finally(() => setLoading(false));
   }, [load]);
 
   function showAlert(type: "success" | "danger", message: string) {
@@ -168,12 +171,13 @@ export default function AdminMenuPage() {
       </div>
 
       {alert && (
-        <div className={`admin-alert admin-alert-${alert.type}`}>
+        <div role="status" className={`admin-alert admin-alert-${alert.type}`}>
           {alert.message}
         </div>
       )}
 
-      {Object.keys(grouped).length === 0 && (
+      {loading && <div className="admin-card" role="status">Loading menu…</div>}
+      {!loading && alert?.type !== "danger" && Object.keys(grouped).length === 0 && (
         <div className="admin-card">
           <p style={{ margin: 0, color: "#6c757d" }}>No menu items. Add your first item above.</p>
         </div>
@@ -207,12 +211,12 @@ export default function AdminMenuPage() {
                     {badges.length > 0 && <div style={{ marginTop: 4 }}>{badges}</div>}
                     {item.allergens && <small style={{ color: "#dc3545" }}>⚠ {escapeHtml(item.allergens)}</small>}
                   </div>
-                  <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                  <div className="admin-actions">
                     <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => setEditModal(item)}>Edit</button>
-                    <button type="button" className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => remove(item.id)}>Delete</button>
-                    <button type="button" className="admin-btn admin-btn-sm" style={{ background: "#6c757d", color: "#fff" }} onClick={() => toggleActive(item.id, item.is_active)} title={item.is_active ? "Hide" : "Show"}>
+                    <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => toggleActive(item.id, item.is_active)} title={item.is_active ? "Hide" : "Show"}>
                       {item.is_active ? "Hide" : "Show"}
                     </button>
+                    <button type="button" className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => remove(item.id)}>Delete</button>
                   </div>
                 </div>
               </div>
@@ -222,114 +226,102 @@ export default function AdminMenuPage() {
       ))}
 
       {addOpen && (
-        <div className="admin-modal-backdrop" onClick={() => setAddOpen(false)}>
-          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-modal-header">
-              <h3>Add Menu Item</h3>
-              <button type="button" className="admin-modal-close" onClick={() => setAddOpen(false)} aria-label="Close">×</button>
+        <AdminDialog error={alert?.type === "danger" ? alert.message : undefined} title="Add Menu Item" onDismiss={() => setAddOpen(false)}>
+          <form onSubmit={create}>
+            <div className="admin-modal-body">
+              <div className="admin-form-group">
+                <label htmlFor="menu-name">Name *</label>
+                <input id="menu-name" name="name" required placeholder="Item name" />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="menu-price">Price (€) *</label>
+                <input id="menu-price" name="price" type="number" step="0.01" min="0" required placeholder="0.00" />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="menu-category_id">Category *</label>
+                <select id="menu-category_id" name="category_id" required>
+                  <option value="">Select category</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="menu-description">Description</label>
+                <textarea id="menu-description" name="description" rows={3} placeholder="Ingredients, etc." />
+              </div>
+              <div className="admin-form-group">
+                <label>Dietary</label>
+                <div className="admin-dietary-checkboxes">
+                  <label><input type="checkbox" name="is_vegetarian" value="1" /> Vegetarian</label>
+                  <label><input type="checkbox" name="is_vegan" value="1" /> Vegan</label>
+                  <label><input type="checkbox" name="is_gluten_free" value="1" /> Gluten-Free</label>
+                </div>
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="menu-allergens">Allergens</label>
+                <input id="menu-allergens" name="allergens" placeholder="e.g. Nuts, Dairy" />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="menu-sort_order">Sort order</label>
+                <input id="menu-sort_order" name="sort_order" type="number" min="0" defaultValue={0} />
+              </div>
             </div>
-            <form onSubmit={create}>
-              <div className="admin-modal-body">
-                <div className="admin-form-group">
-                  <label>Name *</label>
-                  <input name="name" required placeholder="Item name" />
-                </div>
-                <div className="admin-form-group">
-                  <label>Price (€) *</label>
-                  <input name="price" type="number" step="0.01" min="0" required placeholder="0.00" />
-                </div>
-                <div className="admin-form-group">
-                  <label>Category *</label>
-                  <select name="category_id" required>
-                    <option value="">Select category</option>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="admin-form-group">
-                  <label>Description</label>
-                  <textarea name="description" rows={3} placeholder="Ingredients, etc." />
-                </div>
-                <div className="admin-form-group">
-                  <label>Dietary</label>
-                  <div className="admin-dietary-checkboxes">
-                    <label><input type="checkbox" name="is_vegetarian" value="1" /> Vegetarian</label>
-                    <label><input type="checkbox" name="is_vegan" value="1" /> Vegan</label>
-                    <label><input type="checkbox" name="is_gluten_free" value="1" /> Gluten-Free</label>
-                  </div>
-                </div>
-                <div className="admin-form-group">
-                  <label>Allergens</label>
-                  <input name="allergens" placeholder="e.g. Nuts, Dairy" />
-                </div>
-                <div className="admin-form-group">
-                  <label>Sort order</label>
-                  <input name="sort_order" type="number" min="0" defaultValue={0} />
-                </div>
-              </div>
-              <div className="admin-modal-footer">
-                <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setAddOpen(false)}>Cancel</button>
-                <button type="submit" className="admin-btn admin-btn-primary">Add Item</button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="admin-modal-footer">
+              <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setAddOpen(false)}>Cancel</button>
+              <button type="submit" className="admin-btn admin-btn-primary">Add Item</button>
+            </div>
+          </form>
+        </AdminDialog>
       )}
 
       {editModal && (
-        <div className="admin-modal-backdrop" onClick={() => setEditModal(null)}>
-          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-modal-header">
-              <h3>Edit Menu Item</h3>
-              <button type="button" className="admin-modal-close" onClick={() => setEditModal(null)} aria-label="Close">×</button>
+        <AdminDialog error={alert?.type === "danger" ? alert.message : undefined} title="Edit Menu Item" onDismiss={() => setEditModal(null)}>
+          <form onSubmit={updateItem}>
+            <div className="admin-modal-body">
+              <div className="admin-form-group">
+                <label htmlFor="menu-name">Name *</label>
+                <input id="menu-name" name="name" defaultValue={editModal.name} required />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="menu-price">Price (€) *</label>
+                <input id="menu-price" name="price" type="number" step="0.01" min="0" defaultValue={editModal.price} required />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="menu-category_id">Category *</label>
+                <select id="menu-category_id" name="category_id" required defaultValue={editModal.category_id ?? ""}>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="menu-description">Description</label>
+                <textarea id="menu-description" name="description" rows={3} defaultValue={editModal.description ?? ""} />
+              </div>
+              <div className="admin-form-group">
+                <label>Dietary</label>
+                <div className="admin-dietary-checkboxes">
+                  <label><input type="checkbox" name="is_vegetarian" value="1" defaultChecked={editModal.is_vegetarian} /> Vegetarian</label>
+                  <label><input type="checkbox" name="is_vegan" value="1" defaultChecked={editModal.is_vegan} /> Vegan</label>
+                  <label><input type="checkbox" name="is_gluten_free" value="1" defaultChecked={editModal.is_gluten_free} /> Gluten-Free</label>
+                </div>
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="menu-allergens">Allergens</label>
+                <input id="menu-allergens" name="allergens" defaultValue={editModal.allergens ?? ""} />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="menu-sort_order">Sort order</label>
+                <input id="menu-sort_order" name="sort_order" type="number" min="0" defaultValue={editModal.sort_order ?? 0} />
+              </div>
             </div>
-            <form onSubmit={updateItem}>
-              <div className="admin-modal-body">
-                <div className="admin-form-group">
-                  <label>Name *</label>
-                  <input name="name" defaultValue={editModal.name} required />
-                </div>
-                <div className="admin-form-group">
-                  <label>Price (€) *</label>
-                  <input name="price" type="number" step="0.01" min="0" defaultValue={editModal.price} required />
-                </div>
-                <div className="admin-form-group">
-                  <label>Category *</label>
-                  <select name="category_id" required defaultValue={editModal.category_id ?? ""}>
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.id}>{c.name}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="admin-form-group">
-                  <label>Description</label>
-                  <textarea name="description" rows={3} defaultValue={editModal.description ?? ""} />
-                </div>
-                <div className="admin-form-group">
-                  <label>Dietary</label>
-                  <div className="admin-dietary-checkboxes">
-                    <label><input type="checkbox" name="is_vegetarian" value="1" defaultChecked={editModal.is_vegetarian} /> Vegetarian</label>
-                    <label><input type="checkbox" name="is_vegan" value="1" defaultChecked={editModal.is_vegan} /> Vegan</label>
-                    <label><input type="checkbox" name="is_gluten_free" value="1" defaultChecked={editModal.is_gluten_free} /> Gluten-Free</label>
-                  </div>
-                </div>
-                <div className="admin-form-group">
-                  <label>Allergens</label>
-                  <input name="allergens" defaultValue={editModal.allergens ?? ""} />
-                </div>
-                <div className="admin-form-group">
-                  <label>Sort order</label>
-                  <input name="sort_order" type="number" min="0" defaultValue={editModal.sort_order ?? 0} />
-                </div>
-              </div>
-              <div className="admin-modal-footer">
-                <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditModal(null)}>Cancel</button>
-                <button type="submit" className="admin-btn admin-btn-primary">Update</button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="admin-modal-footer">
+              <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditModal(null)}>Cancel</button>
+              <button type="submit" className="admin-btn admin-btn-primary">Update</button>
+            </div>
+          </form>
+        </AdminDialog>
       )}
     </>
   );

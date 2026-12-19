@@ -54,7 +54,8 @@ export default function AdminSettingsPage() {
 
   async function onSave(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
+    const formElement = e.currentTarget;
+    const form = new FormData(formElement);
     const res = await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -70,7 +71,7 @@ export default function AdminSettingsPage() {
       setMessage({ type: "danger", text: data.error ?? "Failed to save setting." });
       return;
     }
-    e.currentTarget.reset();
+    formElement.reset();
     setMessage({ type: "success", text: "Setting saved." });
     load();
   }

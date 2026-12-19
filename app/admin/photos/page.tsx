@@ -10,6 +10,7 @@ export default function AdminPhotosPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [alert, setAlert] = useState<{ type: "success" | "danger"; message: string } | null>(null);
 
+  const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
     const [photoRes, categoryRes] = await Promise.all([
       fetch("/api/photos"),
@@ -22,7 +23,7 @@ export default function AdminPhotosPage() {
   }, []);
 
   useEffect(() => {
-    load().catch(() => setAlert({ type: "danger", message: "Failed to load" }));
+    load().catch(() => setAlert({ type: "danger", message: "Failed to load" })).finally(() => setLoading(false));
   }, [load]);
 
   function showAlert(type: "success" | "danger", message: string) {
@@ -32,7 +33,8 @@ export default function AdminPhotosPage() {
 
   async function onCreate(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = new FormData(e.currentTarget);
+    const formElement = e.currentTarget;
+    const form = new FormData(formElement);
     const file = form.get("file");
     if (!(file instanceof File) || file.size <= 0) return;
     const upload = new FormData();
@@ -62,7 +64,7 @@ export default function AdminPhotosPage() {
       return;
     }
     showAlert("success", "Photo uploaded.");
-    e.currentTarget.reset();
+    formElement.reset();
     load();
   }
 
@@ -118,22 +120,22 @@ export default function AdminPhotosPage() {
         <h2>Photo Manager</h2>
       </div>
 
-      {alert && <div className={`admin-alert admin-alert-${alert.type}`}>{alert.message}</div>}
+      {alert && <div role="status" className={`admin-alert admin-alert-${alert.type}`}>{alert.message}</div>}
 
       <div className="admin-card">
         <h3 style={{ margin: "0 0 1rem" }}>Upload Photo</h3>
         <form onSubmit={onCreate} style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end" }}>
           <div className="admin-form-group" style={{ marginBottom: 0, minWidth: 140 }}>
-            <label>Title</label>
-            <input name="title" placeholder="Title" />
+            <label htmlFor="photo-title">Title</label>
+            <input id="photo-title" name="title" placeholder="Title" />
           </div>
           <div className="admin-form-group" style={{ marginBottom: 0, minWidth: 140 }}>
-            <label>Description</label>
-            <input name="description" placeholder="Description" />
+            <label htmlFor="photo-description">Description</label>
+            <input id="photo-description" name="description" placeholder="Description" />
           </div>
           <div className="admin-form-group" style={{ marginBottom: 0, minWidth: 160 }}>
-            <label>Category</label>
-            <select name="category_id">
+            <label htmlFor="photo-category_id">Category</label>
+            <select id="photo-category_id" name="category_id">
               <option value="">Optional</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
@@ -141,8 +143,8 @@ export default function AdminPhotosPage() {
             </select>
           </div>
           <div className="admin-form-group" style={{ marginBottom: 0 }}>
-            <label>Image *</label>
-            <input name="file" type="file" accept="image/*" required />
+            <label htmlFor="photo-file">Image *</label>
+            <input id="photo-file" name="file" type="file" accept="image/*" required />
           </div>
           <button type="submit" className="admin-btn admin-btn-primary">Upload</button>
         </form>
@@ -194,7 +196,8 @@ export default function AdminPhotosPage() {
           </div>
         ))}
       </div>
-      {photos.length === 0 && (
+      {loading && <div className="admin-card" role="status">Loading photos…</div>}
+      {!loading && alert?.type !== "danger" && photos.length === 0 && (
         <div className="admin-card">
           <p style={{ margin: 0, color: "#6c757d" }}>No photos yet. Upload one above.</p>
         </div>

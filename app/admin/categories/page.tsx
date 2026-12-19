@@ -1,5 +1,7 @@
 "use client";
 
+import { AdminDialog } from "../AdminDialog";
+
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
 type Category = { id: number; name: string; description: string | null; image_url: string | null; is_active: boolean; sort_order?: number };
@@ -10,6 +12,7 @@ export default function AdminCategoriesPage() {
   const [editModal, setEditModal] = useState<Category | null>(null);
   const [addOpen, setAddOpen] = useState(false);
 
+  const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
     const res = await fetch("/api/categories?is_active=1");
     const data = await res.json();
@@ -17,7 +20,7 @@ export default function AdminCategoriesPage() {
   }, []);
 
   useEffect(() => {
-    load().catch(() => setAlert({ type: "danger", message: "Failed to load categories" }));
+    load().catch(() => setAlert({ type: "danger", message: "Failed to load categories" })).finally(() => setLoading(false));
   }, [load]);
 
   function showAlert(type: "success" | "danger", message: string) {
@@ -102,9 +105,10 @@ export default function AdminCategoriesPage() {
         </button>
       </div>
 
-      {alert && <div className={`admin-alert admin-alert-${alert.type}`}>{alert.message}</div>}
+      {alert && <div role="status" className={`admin-alert admin-alert-${alert.type}`}>{alert.message}</div>}
 
-      {categories.length === 0 && (
+      {loading && <div className="admin-card" role="status">Loading categories…</div>}
+      {!loading && alert?.type !== "danger" && categories.length === 0 && (
         <div className="admin-card">
           <p style={{ margin: 0, color: "#6c757d" }}>No categories yet. Add one above.</p>
         </div>
@@ -124,7 +128,7 @@ export default function AdminCategoriesPage() {
                 {cat.description && <p style={{ margin: "4px 0 0", fontSize: "0.9rem", color: "#6c757d" }}>{cat.description}</p>}
               </div>
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div className="admin-actions">
               <button type="button" className="admin-btn admin-btn-secondary admin-btn-sm" onClick={() => setEditModal(cat)}>Edit</button>
               <button type="button" className="admin-btn admin-btn-danger admin-btn-sm" onClick={() => remove(cat.id)}>Delete</button>
             </div>
@@ -133,74 +137,62 @@ export default function AdminCategoriesPage() {
       </div>
 
       {addOpen && (
-        <div className="admin-modal-backdrop" onClick={() => setAddOpen(false)}>
-          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-modal-header">
-              <h3>Add Category</h3>
-              <button type="button" className="admin-modal-close" onClick={() => setAddOpen(false)} aria-label="Close">×</button>
+        <AdminDialog error={alert?.type === "danger" ? alert.message : undefined} title="Add Category" onDismiss={() => setAddOpen(false)}>
+          <form onSubmit={create}>
+            <div className="admin-modal-body">
+              <div className="admin-form-group">
+                <label htmlFor="categories-name">Name *</label>
+                <input id="categories-name" name="name" required placeholder="Category name" />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="categories-description">Description</label>
+                <textarea id="categories-description" name="description" rows={2} placeholder="Optional" />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="categories-image">Image</label>
+                <input id="categories-image" name="image" type="file" accept="image/*" />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="categories-sort_order">Sort order</label>
+                <input id="categories-sort_order" name="sort_order" type="number" min="0" defaultValue={0} />
+              </div>
             </div>
-            <form onSubmit={create}>
-              <div className="admin-modal-body">
-                <div className="admin-form-group">
-                  <label>Name *</label>
-                  <input name="name" required placeholder="Category name" />
-                </div>
-                <div className="admin-form-group">
-                  <label>Description</label>
-                  <textarea name="description" rows={2} placeholder="Optional" />
-                </div>
-                <div className="admin-form-group">
-                  <label>Image</label>
-                  <input name="image" type="file" accept="image/*" />
-                </div>
-                <div className="admin-form-group">
-                  <label>Sort order</label>
-                  <input name="sort_order" type="number" min="0" defaultValue={0} />
-                </div>
-              </div>
-              <div className="admin-modal-footer">
-                <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setAddOpen(false)}>Cancel</button>
-                <button type="submit" className="admin-btn admin-btn-primary">Save</button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="admin-modal-footer">
+              <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setAddOpen(false)}>Cancel</button>
+              <button type="submit" className="admin-btn admin-btn-primary">Save</button>
+            </div>
+          </form>
+        </AdminDialog>
       )}
 
       {editModal && (
-        <div className="admin-modal-backdrop" onClick={() => setEditModal(null)}>
-          <div className="admin-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="admin-modal-header">
-              <h3>Edit Category</h3>
-              <button type="button" className="admin-modal-close" onClick={() => setEditModal(null)} aria-label="Close">×</button>
+        <AdminDialog error={alert?.type === "danger" ? alert.message : undefined} title="Edit Category" onDismiss={() => setEditModal(null)}>
+          <form onSubmit={updateCategory}>
+            <div className="admin-modal-body">
+              <div className="admin-form-group">
+                <label htmlFor="categories-name">Name *</label>
+                <input id="categories-name" name="name" defaultValue={editModal.name} required />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="categories-description">Description</label>
+                <textarea id="categories-description" name="description" rows={2} defaultValue={editModal.description ?? ""} />
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="categories-image">New image (optional)</label>
+                <input id="categories-image" name="image" type="file" accept="image/*" />
+                {editModal.image_url && <p style={{ marginTop: 6, fontSize: "0.85rem", color: "#6c757d" }}>Current image is set. Choose a file to replace.</p>}
+              </div>
+              <div className="admin-form-group">
+                <label htmlFor="categories-sort_order">Sort order</label>
+                <input id="categories-sort_order" name="sort_order" type="number" min="0" defaultValue={editModal.sort_order ?? 0} />
+              </div>
             </div>
-            <form onSubmit={updateCategory}>
-              <div className="admin-modal-body">
-                <div className="admin-form-group">
-                  <label>Name *</label>
-                  <input name="name" defaultValue={editModal.name} required />
-                </div>
-                <div className="admin-form-group">
-                  <label>Description</label>
-                  <textarea name="description" rows={2} defaultValue={editModal.description ?? ""} />
-                </div>
-                <div className="admin-form-group">
-                  <label>New image (optional)</label>
-                  <input name="image" type="file" accept="image/*" />
-                  {editModal.image_url && <p style={{ marginTop: 6, fontSize: "0.85rem", color: "#6c757d" }}>Current image is set. Choose a file to replace.</p>}
-                </div>
-                <div className="admin-form-group">
-                  <label>Sort order</label>
-                  <input name="sort_order" type="number" min="0" defaultValue={editModal.sort_order ?? 0} />
-                </div>
-              </div>
-              <div className="admin-modal-footer">
-                <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditModal(null)}>Cancel</button>
-                <button type="submit" className="admin-btn admin-btn-primary">Update</button>
-              </div>
-            </form>
-          </div>
-        </div>
+            <div className="admin-modal-footer">
+              <button type="button" className="admin-btn admin-btn-secondary" onClick={() => setEditModal(null)}>Cancel</button>
+              <button type="submit" className="admin-btn admin-btn-primary">Update</button>
+            </div>
+          </form>
+        </AdminDialog>
       )}
     </>
   );
