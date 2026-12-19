@@ -735,3 +735,73 @@ html:has(:is(.admin-drawer,.admin-dialog)[open]) { overflow: hidden; }
 @media (max-width: 900px) {
   .admin-main-content .admin-btn-sm { min-height: 44px; }
 }
+
+/* Adoption inbox */
+.adoption-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.adoption-list {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.adoption-list-top, .adoption-pages, .adoption-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+}
+.adoption-list-top:has(label), .adoption-pages {
+  justify-content: space-between;
+  min-height: 54px;
+}
+.adoption-list-top label { display: flex; align-items:center; gap:12px; margin:0; font:inherit; }
+.adoption-list input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--rail); }
+.adoption-line { border-top:1px solid var(--line); }
+.adoption-line:hover, .adoption-line:has(:checked) { background:#fffaee; }
+.adoption-list .adoption-grid {
+  display:grid;
+  grid-template-columns: 1.55fr 1.2fr 1fr .8fr 1fr;
+  gap:12px;
+  align-items:center;
+  padding:12px 0;
+  font:inherit;
+  font-size:14px;
+  text-align:left;
+  border:0;
+  min-width:0;
+  flex:1;
+  color:inherit;
+  background:transparent;
+  overflow-wrap:anywhere;
+}
+.adoption-list .adoption-heading {
+  padding:10px 16px;
+  background:#f3f5f8;
+  font-size:13px;
+  font-weight:650;
+}
+.adoption-list:has(input) .adoption-heading { padding-left:46px; }
+.adoption-line small { display:block; color:#576476; margin-top:3px; }
+.adoption-line .adoption-overdue { color:#af3222; font-weight:700; }
+.adoption-cat { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.adoption-mobile { display:none; }
+.admin-dialog.adoption-details { width:min(960px,calc(100vw - 24px)); }
+.adoption-details .adopt-review-field dt { color:#586679; }
+.adoption-details .btn-close { flex:none; }
+@media (max-width: 760px), (min-width:901px) and (max-width:1050px) {
+  .adoption-filters { grid-template-columns:1fr 1fr; }
+  .adoption-filters input:first-child { grid-column:span 2; }
+  .adoption-list .adoption-heading { display:none; }
+  .adoption-line .adoption-grid { grid-template-columns:minmax(0,1fr) auto; gap:6px 10px; }
+  .adoption-grid > span:nth-child(3) { grid-area:1/2; text-align:right; }
+  .adoption-cat { grid-column:span 2; }
+  .adoption-mobile { display:block; color:#576476; font-size:12px; }
+  .adoption-line, .adoption-list-top { padding:0 10px; gap:8px; }
+  .adoption-list-top { flex-wrap:wrap; padding-block:8px; font-size:13px; }
+  .adoption-details .btn { min-height:40px; }
+}

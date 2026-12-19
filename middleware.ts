@@ -15,7 +15,12 @@ export function middleware(req: NextRequest) {
 
   const token = req.cookies.get(COOKIE_NAME)?.value;
   if (!token) {
-    return NextResponse.redirect(new URL("/admin", req.url));
+    const login = new URL("/admin", req.url);
+    const id = req.nextUrl.searchParams.get("id");
+    if (pathname === "/admin/adoptions" && id && /^[1-9]\d{0,17}$/.test(id)) {
+      login.searchParams.set("adoption", id);
+    }
+    return NextResponse.redirect(login);
   }
   return NextResponse.next();
 }

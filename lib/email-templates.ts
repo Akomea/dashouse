@@ -338,6 +338,21 @@ export function adoptionConfirmationEmail(input: { locale: string; name: string 
   });
 }
 
+export function adoptionTeamNotificationEmail(input: { id: number | string; name: string; cats?: string; link: string }) {
+  const label = "Open application";
+  return simpleEmail({
+    locale: "en",
+    subject: `Das House · New adoption application · #${input.id}`,
+    greeting: "Hi team,",
+    paragraphs: [
+      `${input.name.trim() || "Someone"} has submitted a new cat adoption application (#${input.id}).`,
+      `Cat(s) of interest: ${input.cats?.trim() || "Unspecified"}`,
+      "The full application is in the admin panel. Reply to this email to contact the applicant directly.",
+    ],
+    extra: { text: [`${label}: ${input.link}`], html: button(input.link, label) },
+  });
+}
+
 export function newsletterWelcomeEmail(input: { locale: string; unsubscribeUrl: string }) {
   const de = input.locale !== "en";
   const label = de ? "Newsletter abbestellen" : "Unsubscribe from the newsletter";

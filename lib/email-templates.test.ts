@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   adoptionConfirmationEmail,
+  adoptionTeamNotificationEmail,
   escapeHtml,
   messageReceivedEmail,
   newsletterWelcomeEmail,
@@ -104,6 +105,18 @@ test("adoption confirmation follows locale and escapes the name", () => {
     adoptionConfirmationEmail({ locale: "en", name: "Eva" }).subject,
     "We received your cat adoption application — Das House",
   );
+});
+
+test("adoption team notification links to the admin panel without personal details", () => {
+  const link = "https://dashouse.at/admin/adoptions?id=12&x=1";
+  const { subject, html, text } = adoptionTeamNotificationEmail({ id: 12, name: "Eva <i>", cats: "Mia", link });
+  assert.equal(subject, "Das House · New adoption application · #12");
+  assert.ok(html.includes("Eva &lt;i&gt;"));
+  assert.ok(html.includes(`href="${escapeHtml(link)}"`));
+  assert.ok(html.includes("Open application"));
+  assert.ok(text.includes(`Open application: ${link}`));
+  assert.ok(text.includes("Cat(s) of interest: Mia"));
+  assert.match(html, /email-signboard\.png/);
 });
 
 test("newsletter welcome includes the unsubscribe link in html and text", () => {

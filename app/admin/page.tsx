@@ -27,7 +27,8 @@ export default function AdminLoginPage() {
         setError(data.error ?? "Login failed");
         return;
       }
-      router.push("/admin/dashboard");
+      const id = new URLSearchParams(window.location.search).get("adoption");
+      router.push(id && /^[1-9]\d{0,17}$/.test(id) ? `/admin/adoptions?id=${id}` : "/admin/dashboard");
     } catch {
       setError("Could not connect. Please try again.");
     } finally {

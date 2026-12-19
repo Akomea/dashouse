@@ -195,6 +195,14 @@ CREATE TABLE IF NOT EXISTS adoption_applications (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+ALTER TABLE adoption_applications
+  ADD COLUMN IF NOT EXISTS archived_at timestamptz,
+  ADD COLUMN IF NOT EXISTS status_since timestamptz,
+  ADD COLUMN IF NOT EXISTS contacted_at timestamptz,
+  ADD COLUMN IF NOT EXISTS reminder_due_at timestamptz,
+  ADD COLUMN IF NOT EXISTS reminder_sent_at timestamptz,
+  ADD COLUMN IF NOT EXISTS claim_until timestamptz;
+
 CREATE TABLE IF NOT EXISTS feedback (
     id BIGSERIAL PRIMARY KEY,
     type VARCHAR(32) NOT NULL,

@@ -224,3 +224,9 @@ export async function sendGiftMail(options: MailOptions) {
   }
   throw new Error("Voucher mail unavailable");
 }
+
+// Use a directly addressed, idempotent transport for scheduled reminders.
+export async function sendReminderMail(options: MailOptions & { to: string; idempotencyKey: string }) {
+  if (!hasResend()) throw new Error("Adoption reminders require Resend");
+  await sendViaResend(options);
+}
